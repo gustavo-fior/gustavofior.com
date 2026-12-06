@@ -80,6 +80,14 @@ export const books = [
     starts: 4.6,
   },
   {
+    name: "The Design of Everyday Things",
+    englishName: "The Design of Everyday Things",
+    author: "Don Norman",
+    status: "BUY",
+    createdAt: "2026-12-06T05:52:00.000Z",
+    coverImageUrl: "https://m.media-amazon.com/images/I/71bVz+uF3NL.jpg",
+  },
+  {
     name: "Wanting: The Power of Mimetic Desire in Everyday Life",
     englishName: "Wanting: The Power of Mimetic Desire in Everyday Life",
     author: "Luke Burgis",
