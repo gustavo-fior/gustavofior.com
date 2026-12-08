@@ -50,6 +50,7 @@ interface PostMetadata {
   date: string;
   readTime: string;
   emoji: string;
+  slug: string;
 }
 
 interface PostProps {
@@ -71,11 +72,11 @@ const Post = ({ metadata, content }: PostProps) => {
         <meta property="og:site_name" content="Gustavo Fior" />
         <meta
           property="og:image"
-          content={`https://www.gustavofior.com/api/post/og?title=${metadata.title}&emoji=${metadata.emoji}`}
+          content={`https://www.gustavofior.com/og/${metadata.slug}.png`}
         />
         <meta
           property="twitter:image"
-          content={`https://www.gustavofior.com/api/post/og?title=${metadata.title}&emoji=${metadata.emoji}`}
+          content={`https://www.gustavofior.com/og/${metadata.slug}.png`}
         />
         <meta property="twitter:card" content="summary_large_image" />
         <meta property="twitter:title" content={metadata.title} />
@@ -138,6 +139,7 @@ export const getStaticProps: GetStaticProps<PostProps> = async ({ params }) => {
   // add read time to metadata object
   const readTime = Math.ceil(content.split(" ").length / 150);
   data.readTime = `${readTime} min`;
+  data.slug = slug as string;
 
   return {
     props: {

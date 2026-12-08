@@ -139,12 +139,12 @@ const Home: NextPage<BlogPageProps> = ({ postsMetadata }) => {
 
         <meta
           property="og:image"
-          content="https://www.gustavofior.com/api/og"
+          content="https://www.gustavofior.com/og.png"
         />
 
         <meta
           property="twitter:image"
-          content="https://www.gustavofior.com/api/og"
+          content="https://www.gustavofior.com/og.png"
         />
         <meta property="twitter:card" content="summary_large_image" />
         <meta property="twitter:title" content="Gustavo Fior" />
