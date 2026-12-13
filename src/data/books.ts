@@ -10,6 +10,16 @@ export const books = [
       "https://m.media-amazon.com/images/I/81X3BmIBd3L._SL1500_.jpg",
   },
   {
+    name: "Revolta na Lua",
+    englishName:
+      "The Moon Is a Harsh Mistress",
+    author: "Robert Heinlein",
+    status: "BUY",
+    createdAt: "2026-12-13T11:25:12Z",
+    coverImageUrl:
+      "https://m.media-amazon.com/images/I/710OpEvH5oL.jpg",
+  },
+  {
     name: "The Time Machine",
     englishName: "The Time Machine",
     author: "H. G. Wells",
