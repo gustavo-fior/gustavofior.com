@@ -161,7 +161,7 @@ export const TextHighlighter = forwardRef<
         {...props}
       >
         <motion.span
-          className={`inline ${className ?? ""}`}
+          className={`inline text-[14px] leading-[1.8] ${className ?? ""}`}
           style={highlightStyle}
           animate={{ backgroundSize: animatedSize }}
           initial={{ backgroundSize: initialSize }}
