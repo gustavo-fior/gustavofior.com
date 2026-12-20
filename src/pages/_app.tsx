@@ -1,6 +1,7 @@
+import { useRouter } from "next/router";
 import { Analytics } from "@vercel/analytics/react";
 import { type AppType } from "next/app";
-import Head from "next/head";
+
 import localFont from "next/font/local";
 import BackButton from "~/components/back-button";
 import ContentWrapper from "~/components/content-wrapper";
@@ -23,17 +24,21 @@ const inter = localFont({
 });
 
 const MyApp: AppType = ({ Component, pageProps }) => {
+  const router = useRouter();
   return (
     <>
       <Analytics />
       <main
         className={`${inter.variable} firefox-scrollbar-fix min-h-screen bg-neutral-50 font-sans text-neutral-900 antialiased`}
       >
-        {/* <Header /> */}
-        <ContentWrapper>
-          <BackButton />
+        {router.pathname === "/avatar" ? (
           <Component {...pageProps} />
-        </ContentWrapper>
+        ) : (
+          <ContentWrapper>
+            <BackButton />
+            <Component {...pageProps} />
+          </ContentWrapper>
+        )}
       </main>
     </>
   );

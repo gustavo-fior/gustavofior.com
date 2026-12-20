@@ -6,7 +6,7 @@ interface PProps {
 
 const P = ({ children }: PProps) => {
   return (
-    <p className="text-[15px] leading-[1.8] text-neutral-700">{children}</p>
+    <p className="text-[14px] leading-[1.8] text-neutral-700">{children}</p>
   );
 };
 
