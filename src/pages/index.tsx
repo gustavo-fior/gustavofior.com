@@ -174,8 +174,7 @@ const Home: NextPage<BlogPageProps> = ({ postsMetadata }) => {
           </FadeIn>
           <FadeIn index={2} animate={shouldAnimate}>
             <p className="text-balance pb-8 text-sm tracking-[0.01em] text-neutral-400">
-              Brazilian technologist who loves to build, surf, and learn new
-              things. Currently at{" "}
+              Brazilian technologist at{" "}
               <Link
                 href="https://vercel.com"
                 target="_blank"
@@ -184,8 +183,8 @@ const Home: NextPage<BlogPageProps> = ({ postsMetadata }) => {
                 <span className="inline-block underline decoration-neutral-300 decoration-1 underline-offset-2 transition-all duration-200 ease-in-out group-hover:decoration-neutral-400">
                   <span className="-mr-0.5">▲</span> Vercel
                 </span>
-              </Link>
-              .
+              </Link>{" "}
+              who loves to build, surf, and learn new things.
             </p>
           </FadeIn>
         </div>
