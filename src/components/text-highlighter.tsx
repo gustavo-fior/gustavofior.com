@@ -5,14 +5,17 @@ import {
   type UseInViewOptions,
 } from "framer-motion";
 import {
+  Children,
   type ElementType,
   forwardRef,
+  isValidElement,
   useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
 } from "react";
+import P from "~/components/md/P";
 
 type HighlightDirection = "ltr" | "rtl" | "ttb" | "btt";
 
@@ -34,6 +37,20 @@ type TextHighlighterProps = {
   /** Direction of the highlight animation @default "ltr" */
   direction?: HighlightDirection;
 } & React.HTMLAttributes<HTMLElement>;
+
+// A paragraph inside the highlight span gets split out by the browser, which
+// leaves the marker on the surrounding whitespace instead of the words.
+const highlightChildren = (children: React.ReactNode) => {
+  const nodes = Children.toArray(children).filter(
+    (node) => !(typeof node === "string" && node.trim() === "")
+  );
+
+  if (nodes.length === 1 && isValidElement(nodes[0]) && nodes[0].type === P) {
+    return (nodes[0].props as { children?: React.ReactNode }).children;
+  }
+
+  return children;
+};
 
 export type TextHighlighterRef = {
   /** Trigger the highlight animation */
@@ -161,13 +178,13 @@ export const TextHighlighter = forwardRef<
         {...props}
       >
         <motion.span
-          className={`inline text-[14px] leading-[1.8] ${className ?? ""}`}
+          className={`inline text-[14px] leading-[1.8] text-neutral-700 ${className ?? ""}`}
           style={highlightStyle}
           animate={{ backgroundSize: animatedSize }}
           initial={{ backgroundSize: initialSize }}
           transition={transition}
         >
-          {children}
+          {highlightChildren(children)}
         </motion.span>
       </ElementTag>
     );
