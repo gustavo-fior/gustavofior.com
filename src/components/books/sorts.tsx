@@ -39,7 +39,7 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
             marginTop: 0,
           }}
           transition={{ duration: 0.4, type: "spring", bounce: 0 }}
-          className="flex flex-col gap-2"
+          className="grid grid-cols-4 overflow-hidden md:flex md:flex-col md:gap-2 md:overflow-visible"
         >
           <button
             type="button"
@@ -48,7 +48,7 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
                 ? setSelectedSort(null)
                 : setSelectedSort("BEST")
             }
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
               selectedSort === "BEST" || selectedSort === null
                 ? "opacity-100"
                 : "opacity-50 "
@@ -79,7 +79,7 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
                 ? setSelectedSort(null)
                 : setSelectedSort("WORST")
             }
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
               selectedSort === "WORST" || selectedSort === null
                 ? "opacity-100"
                 : "opacity-50 "
@@ -110,7 +110,7 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
                 ? setSelectedSort(null)
                 : setSelectedSort("ABC")
             }
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
               selectedSort === "ABC" || selectedSort === null
                 ? "opacity-100"
                 : "opacity-50 "
@@ -138,7 +138,7 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
                 ? setSelectedSort(null)
                 : setSelectedSort("ZXY")
             }
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
               selectedSort === "ZXY" || selectedSort === null
                 ? "opacity-100"
                 : "opacity-50 "

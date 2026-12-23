@@ -5,6 +5,8 @@ import ContentWrapper from "~/components/content-wrapper";
 import { createMetadata } from "~/lib/metadata";
 import "~/styles/globals.css";
 
+// Apple devices use SF Pro, which they already have. Inter is only downloaded by
+// the others, so it isn't preloaded.
 const inter = localFont({
   src: [
     {
@@ -19,6 +21,7 @@ const inter = localFont({
   variable: "--font-inter",
   display: "swap",
   weight: "100 900",
+  preload: false,
 });
 
 export const metadata = createMetadata({ path: "/" });

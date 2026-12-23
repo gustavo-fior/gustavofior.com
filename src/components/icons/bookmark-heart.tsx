@@ -11,14 +11,16 @@ const colorClasses: Record<string, string> = {
 export const BookmarkHeartIcon = ({
   size = 12,
   color = "pink",
+  className = "",
 }: {
   size?: number;
   color?: string;
+  className?: string;
 }) => {
   return (
     <svg
       aria-hidden="true"
-      className={colorClasses[color] ?? colorClasses.pink}
+      className={`${colorClasses[color] ?? colorClasses.pink} ${className}`}
       width={size}
       height={size}
       viewBox="0 0 24 24"

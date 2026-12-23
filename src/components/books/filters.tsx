@@ -37,7 +37,7 @@ export default function Filters() {
             marginTop: 0,
           }}
           transition={{ duration: 0.4, type: "spring", bounce: 0 }}
-          className="flex w-40 flex-col gap-2 overflow-hidden"
+          className="grid grid-cols-3 overflow-hidden md:flex md:w-40 md:flex-col md:gap-2"
         >
           <button
             type="button"
@@ -46,7 +46,7 @@ export default function Filters() {
                 ? setSelectedStatus(null)
                 : setSelectedStatus("READ");
             }}
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px] tracking-[0.01em] text-emerald-500 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2 tracking-[0.01em] text-emerald-500 transition-opacity hover:opacity-70 ${
               selectedStatus === "READ" || selectedStatus === null
                 ? "opacity-100"
                 : "opacity-50 "
@@ -77,7 +77,7 @@ export default function Filters() {
                 ? setSelectedStatus(null)
                 : setSelectedStatus("READING")
             }
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-orange-500 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-orange-500 transition-opacity hover:opacity-70 ${
               selectedStatus === "READING" || selectedStatus === null
                 ? "opacity-100"
                 : "opacity-50 "
@@ -108,7 +108,7 @@ export default function Filters() {
                 ? setSelectedStatus(null)
                 : setSelectedStatus("BUY")
             }
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-sky-500 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-sky-500 transition-opacity hover:opacity-70 ${
               selectedStatus === "BUY" || selectedStatus === null
                 ? "opacity-100"
                 : "opacity-50 "
@@ -139,7 +139,7 @@ export default function Filters() {
                 ? setSelectedStatus(null)
                 : setSelectedStatus("WILL_READ")
             }
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-amber-500 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-amber-500 transition-opacity hover:opacity-70 ${
               selectedStatus === "WILL_READ" || selectedStatus === null
                 ? "opacity-100"
                 : "opacity-50 "
@@ -170,7 +170,7 @@ export default function Filters() {
                 ? setSelectedStatus(null)
                 : setSelectedStatus("LOST")
             }
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-red-500 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-red-500 transition-opacity hover:opacity-70 ${
               selectedStatus === "LOST" || selectedStatus === null
                 ? "opacity-100"
                 : "opacity-50 "
@@ -201,13 +201,13 @@ export default function Filters() {
                 ? setSelectedStatus(null)
                 : setSelectedStatus("LOVE")
             }
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-pink-500 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-pink-500 transition-opacity hover:opacity-70 ${
               selectedStatus === "LOVE" || selectedStatus === null
                 ? "opacity-100"
                 : "opacity-50 "
             }`}
           >
-            <BookmarkHeartIcon size={12} color="pink" />
+            <BookmarkHeartIcon className="mr-px" color="pink" />
             Rafa&apos;s
             <AnimatePresence>
               {selectedStatus === "LOVE" && (

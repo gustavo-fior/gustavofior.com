@@ -1,8 +1,13 @@
 "use client";
 
 import { useAtom } from "jotai";
-import { ArrowUp, ArrowUpRight } from "lucide-react";
-import { AnimatePresence, motion, useInView } from "motion/react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  type LucideIcon,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -11,9 +16,9 @@ import { BookCover } from "~/components/book-cover";
 import { VercelLogo } from "~/components/icons/vercel-logo";
 import LinkArrow from "~/components/link-arrow";
 import PostPreview from "~/components/posts/post-preview";
-import ScrambleIn, { type ScrambleInHandle } from "~/components/scramble-in";
 import type { books } from "~/data/books";
 import type { PostMetadata } from "~/lib/posts";
+import { caveat } from "~/styles/fonts";
 import {
   animateAtom,
   expandedProjectsAtom,
@@ -72,22 +77,51 @@ const FadeIn = ({
   );
 };
 
+// The title is the link (or the toggle) to the rest of its section. The arrow
+// shows on hover or focus, and always on touch screens, which can't hover.
+const SectionTitle = ({
+  title,
+  icon: Icon,
+  ...action
+}: {
+  title: string;
+  icon: LucideIcon;
+} & ({ href: string } | { onClick: () => void; expanded: boolean })) => {
+  const className =
+    "group relative flex h-5 w-fit items-baseline gap-2 transition-colors duration-200 before:absolute before:-inset-x-2 before:-inset-y-2 hover:text-neutral-500";
+
+  const content = (
+    <>
+      <span className={`${caveat.className} text-lg leading-4.5`}>{title}</span>
+      <Icon
+        className="size-2.5 -translate-x-1 opacity-0 [transition:opacity_150ms_ease-out,translate_150ms_ease-out,rotate_300ms_cubic-bezier(0.23,1,0.32,1)] group-aria-expanded:rotate-180 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-opacity [@media(hover:none)]:translate-x-0 [@media(hover:none)]:opacity-100"
+        strokeWidth={2.6}
+        aria-hidden
+      />
+    </>
+  );
+
+  return "href" in action ? (
+    <Link href={action.href} className={className}>
+      {content}
+    </Link>
+  ) : (
+    <button
+      type="button"
+      onClick={action.onClick}
+      aria-expanded={action.expanded}
+      className={className}
+    >
+      {content}
+    </button>
+  );
+};
+
 const Home = ({ posts, books: topBooks }: HomeProps) => {
   const [shouldAnimate, setShouldAnimate] = useAtom(animateAtom);
   const [language] = useAtom(languagesAtom);
   const [showMoreProjects, setShowMoreProjects] = useAtom(expandedProjectsAtom);
   const wasExpandedOnMount = useRef(showMoreProjects);
-
-  // Footer phrase scrambles in only once it scrolls into view.
-  const footerRef = useRef<HTMLElement>(null);
-  const footerInView = useInView(footerRef, { once: true, amount: 0.6 });
-  const scrambleRef = useRef<ScrambleInHandle>(null);
-
-  useEffect(() => {
-    if (footerInView) {
-      scrambleRef.current?.start();
-    }
-  }, [footerInView]);
 
   useEffect(() => {
     // Reset after initial render so future expand/collapse will animate
@@ -137,9 +171,9 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
         <FadeIn
           index={1}
           animate={shouldAnimate}
-          className="flex flex-col items-start pb-2 pt-2"
+          className="flex flex-col items-start pb-1 pt-3"
         >
-          <h1 className={`font-serif text-lg font-medium`}>Gustavo Fior</h1>
+          <h1 className="text-sm font-medium">Gustavo Fior</h1>
         </FadeIn>
         <FadeIn index={2} animate={shouldAnimate}>
           <p className="text-balance pb-8 text-sm tracking-[0.01em] text-neutral-400">
@@ -147,10 +181,9 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
             <Link
               href="https://vercel.com"
               target="_blank"
-              className="inline-block transition-all duration-200 ease-in-out hover:text-neutral-500"
+              className="relative inline-block before:absolute before:-inset-x-1.5 before:-inset-y-1 transition-all duration-200 ease-in-out hover:text-neutral-500"
             >
               <VercelLogo />
-              Vercel
             </Link>{" "}
             who loves to build, surf, and learn new things.
           </p>
@@ -160,24 +193,13 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
       {/* PROJECTS */}
       <div>
         <FadeIn index={3} animate={shouldAnimate}>
-          <h2
-            className={`flex items-center justify-between pb-1 text-sm tracking-[0.01em] text-neutral-400`}
-          >
-            Projects
-            <button
-              type="button"
+          <h2 className="pb-2 text-sm tracking-[0.01em] text-neutral-400">
+            <SectionTitle
+              title="Projects"
+              icon={ArrowDown}
               onClick={() => setShowMoreProjects(!showMoreProjects)}
-              className="group flex items-center transition-all duration-200 ease-in-out hover:text-neutral-500"
-            >
-              {showMoreProjects ? "Hide" : "Older"}
-
-              <ArrowUp
-                className={`arrow-reveal h-2.5 ${
-                  showMoreProjects ? "" : "rotate-180"
-                }`}
-                strokeWidth={2.6}
-              />
-            </button>
+              expanded={showMoreProjects}
+            />
           </h2>
         </FadeIn>
         <div className="grid grid-cols-1 pb-8">
@@ -296,17 +318,12 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
         <FadeIn
           index={7}
           animate={shouldAnimate}
-          className="flex justify-between pb-4 align-middle text-sm  tracking-[0.01em] text-neutral-400"
+          className="pb-5 text-sm tracking-[0.01em] text-neutral-400"
         >
-          Writing
-          <LinkArrow
-            href="/blog"
-            className="flex w-fit text-sm text-neutral-400"
-          >
-            Older
-          </LinkArrow>
+          <SectionTitle title="Writing" icon={ArrowRight} href="/blog" />
         </FadeIn>
-        <ul className="flex flex-col pb-8">
+        {/* Less than Projects: the last post already ends with more space. */}
+        <ul className="flex flex-col pb-5">
           {posts.map((post, i) => (
             <FadeIn
               as="li"
@@ -331,15 +348,9 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
         <FadeIn
           index={11}
           animate={shouldAnimate}
-          className="flex justify-between pb-6 align-middle text-sm  tracking-[0.01em] text-neutral-400"
+          className="pb-6 text-sm tracking-[0.01em] text-neutral-400"
         >
-          Books
-          <LinkArrow
-            href="/books"
-            className="flex w-fit text-sm text-neutral-400"
-          >
-            More
-          </LinkArrow>
+          <SectionTitle title="Books" icon={ArrowRight} href="/books" />
         </FadeIn>
         <FadeIn index={12} animate={shouldAnimate}>
           <ul className="grid grid-cols-3 grid-rows-1 gap-x-8 pb-20 md:grid-cols-4">
@@ -369,8 +380,9 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
       </div>
 
       {/* OTHERS */}
-      <div>
-        <div className="flex gap-4  tracking-[0.01em] md:gap-6">
+      <div className="pb-20">
+        {/* Small gap: each link already ends with room for its arrow. */}
+        <div className="flex gap-3 tracking-[0.01em]">
           <FadeIn index={13} animate={shouldAnimate}>
             <LinkArrow
               href="https://x.com/heyimgustavo"
@@ -381,43 +393,14 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
           </FadeIn>
           <FadeIn index={14} animate={shouldAnimate}>
             <LinkArrow
-              href="mailto:hey@gustavofior.com"
-              className="text-sm text-neutral-400"
-            >
-              Email
-            </LinkArrow>
-          </FadeIn>
-          <FadeIn index={15} animate={shouldAnimate}>
-            <LinkArrow
               href="https://vayo.me/bookmarks/cltpx1nq70001jw1tc90e4ht6"
               className="text-sm text-neutral-400"
             >
               Bookmarks
             </LinkArrow>
           </FadeIn>
-          <FadeIn index={16} animate={shouldAnimate}>
-            <LinkArrow
-              href="https://vayo.me/bookmarks/clublk9rh000113g5qf4tj038"
-              className="text-sm text-neutral-400"
-            >
-              Cool Stuff
-            </LinkArrow>
-          </FadeIn>
         </div>
       </div>
-      <footer ref={footerRef} className="flex pb-12 pt-20">
-        <p className="font-serif text-xs font-medium tracking-[0.01em] text-neutral-300/70">
-          <ScrambleIn
-            ref={scrambleRef}
-            text="The life of every human being is a journey towards oneself."
-            autoStart={false}
-            scrambleSpeed={35}
-            scrambledLetterCount={4}
-            characters="abcdefghijklmnopqrstuvwxyz"
-            scrambledClassName="text-neutral-300"
-          />
-        </p>
-      </footer>
     </div>
   );
 };
@@ -451,9 +434,7 @@ const ProjectPreview = ({
           height={12}
           className=" h-3 w-3"
         />
-        <div
-          className={`flex items-center transition-all ease-in-out group-hover:text-neutral-500`}
-        >
+        <div className="flex items-center text-sm transition-all ease-in-out group-hover:text-neutral-500">
           {title}
 
           <AnimatePresence>

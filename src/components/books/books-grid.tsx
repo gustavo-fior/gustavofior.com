@@ -92,13 +92,17 @@ export default function BooksGrid() {
                         ? setSelectedStatus(null)
                         : setSelectedStatus("READ");
                     }}
-                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-emerald-500 transition-opacity hover:opacity-70"
+                    className="flex w-fit select-none items-center gap-1 text-xs leading-none tracking-[0.01em] text-emerald-500 transition-opacity hover:opacity-70"
                   >
                     {book.love ? (
-                      <BookmarkHeartIcon size={9} color="emerald" />
+                      <BookmarkHeartIcon
+                        size={10}
+                        className="-ml-px"
+                        color="emerald"
+                      />
                     ) : (
                       <BookmarkCheckIcon
-                        className="size-[9px] fill-emerald-100"
+                        className="-ml-px size-2.5 fill-emerald-200"
                         strokeWidth={2}
                       />
                     )}
@@ -114,13 +118,17 @@ export default function BooksGrid() {
                         ? setSelectedStatus(null)
                         : setSelectedStatus("READING");
                     }}
-                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-orange-500 transition-opacity hover:opacity-70"
+                    className="flex w-fit select-none items-center gap-1 text-xs leading-none tracking-[0.01em] text-orange-500 transition-opacity hover:opacity-70"
                   >
                     {book.love ? (
-                      <BookmarkHeartIcon size={9} color="orange" />
+                      <BookmarkHeartIcon
+                        size={10}
+                        className="-ml-px"
+                        color="orange"
+                      />
                     ) : (
                       <BookmarkIcon
-                        className="size-[9px] fill-orange-100"
+                        className="-ml-px size-2.5 fill-orange-200"
                         strokeWidth={2}
                       />
                     )}
@@ -136,13 +144,17 @@ export default function BooksGrid() {
                         ? setSelectedStatus(null)
                         : setSelectedStatus("BUY");
                     }}
-                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-sky-500 transition-opacity hover:opacity-70"
+                    className="flex w-fit select-none items-center gap-1 text-xs leading-none tracking-[0.01em] text-sky-500 transition-opacity hover:opacity-70"
                   >
                     {book.love ? (
-                      <BookmarkHeartIcon size={9} color="sky" />
+                      <BookmarkHeartIcon
+                        size={10}
+                        className="-ml-px"
+                        color="sky"
+                      />
                     ) : (
                       <BookmarkPlusIcon
-                        className="size-[9px] fill-sky-100"
+                        className="-ml-px size-2.5 fill-sky-200"
                         strokeWidth={2}
                       />
                     )}
@@ -158,13 +170,17 @@ export default function BooksGrid() {
                         ? setSelectedStatus(null)
                         : setSelectedStatus("WILL_READ");
                     }}
-                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-amber-500 transition-opacity hover:opacity-70"
+                    className="flex w-fit select-none items-center gap-1 text-xs leading-none tracking-[0.01em] text-amber-500 transition-opacity hover:opacity-70"
                   >
                     {book.love ? (
-                      <BookmarkHeartIcon size={9} color="amber" />
+                      <BookmarkHeartIcon
+                        size={10}
+                        className="-ml-px"
+                        color="amber"
+                      />
                     ) : (
                       <BookmarkIcon
-                        className="size-[9px] fill-amber-100"
+                        className="-ml-px size-2.5 fill-amber-200"
                         strokeWidth={2}
                       />
                     )}
@@ -180,13 +196,17 @@ export default function BooksGrid() {
                         ? setSelectedStatus(null)
                         : setSelectedStatus("LOST");
                     }}
-                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-red-500 transition-opacity hover:opacity-70"
+                    className="flex w-fit select-none items-center gap-1 text-xs leading-none tracking-[0.01em] text-red-500 transition-opacity hover:opacity-70"
                   >
                     {book.love ? (
-                      <BookmarkHeartIcon size={9} color="red" />
+                      <BookmarkHeartIcon
+                        size={10}
+                        className="-ml-px"
+                        color="red"
+                      />
                     ) : (
                       <BookmarkXIcon
-                        className="size-[9px] fill-red-100"
+                        className="-ml-px size-2.5 fill-red-200"
                         strokeWidth={2}
                       />
                     )}

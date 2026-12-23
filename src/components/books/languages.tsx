@@ -32,12 +32,12 @@ export default function Languages({ isOpen }: { isOpen: boolean }) {
             marginTop: 0,
           }}
           transition={{ duration: 0.4, type: "spring", bounce: 0 }}
-          className="flex flex-col gap-2"
+          className="grid grid-cols-4 overflow-hidden md:flex md:flex-col md:gap-2 md:overflow-visible"
         >
           <button
             type="button"
             onClick={() => setSelectedLanguage("PT")}
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
               selectedLanguage === "PT" || selectedLanguage === null
                 ? "opacity-100"
                 : "opacity-50"
@@ -45,6 +45,7 @@ export default function Languages({ isOpen }: { isOpen: boolean }) {
           >
             <svg
               aria-hidden="true"
+              className="mr-px"
               xmlns="http://www.w3.org/2000/svg"
               width="12"
               height="12"
@@ -83,7 +84,7 @@ export default function Languages({ isOpen }: { isOpen: boolean }) {
           <button
             type="button"
             onClick={() => setSelectedLanguage("EN")}
-            className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
+            className={`flex w-fit select-none items-center gap-[5px] text-[12px] max-md:py-2  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
               selectedLanguage === "EN" || selectedLanguage === null
                 ? "opacity-100"
                 : "opacity-50"
@@ -91,6 +92,7 @@ export default function Languages({ isOpen }: { isOpen: boolean }) {
           >
             <svg
               aria-hidden="true"
+              className="mr-px"
               xmlns="http://www.w3.org/2000/svg"
               width="12"
               height="12"

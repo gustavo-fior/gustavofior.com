@@ -21,7 +21,7 @@ const PostPreview = ({
       <div className="group flex justify-between pb-6">
         <div className="flex flex-col gap-1">
           <div className="flex items-center">
-            <h2 className="text-base transition ease-in-out group-hover:text-neutral-500">
+            <h2 className="text-sm transition ease-in-out group-hover:text-neutral-500">
               {title}
             </h2>
             <ArrowRight
@@ -29,7 +29,7 @@ const PostPreview = ({
               strokeWidth={2.6}
             />
           </div>
-          <p className="max-w-lg text-sm  tracking-[0.01em] text-neutral-400">
+          <p className="max-w-lg text-sm tracking-[0.01em] text-neutral-400">
             {description}
           </p>
         </div>
