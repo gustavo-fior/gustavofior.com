@@ -147,12 +147,10 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
             <Link
               href="https://vercel.com"
               target="_blank"
-              className={`group inline-block cursor-pointer underline transition-all duration-200 ease-in-out`}
+              className="inline-block transition-all duration-200 ease-in-out hover:text-neutral-500"
             >
-              <span className="inline-block underline decoration-neutral-300 decoration-1 underline-offset-2 transition-all duration-200 ease-in-out group-hover:decoration-neutral-400">
-                <VercelLogo className="mr-1" />
-                Vercel
-              </span>
+              <VercelLogo />
+              Vercel
             </Link>{" "}
             who loves to build, surf, and learn new things.
           </p>

@@ -1,5 +1,10 @@
 import type { MDXComponents } from "mdx/types";
-import { Children, isValidElement, type ReactNode } from "react";
+import {
+  Children,
+  type ComponentProps,
+  isValidElement,
+  type ReactNode,
+} from "react";
 import Code from "~/components/md/Code";
 import CustomImage from "~/components/md/CustomImage";
 import H1 from "~/components/md/H1";
@@ -20,7 +25,10 @@ import { TextHighlighter } from "~/components/text-highlighter";
 // MDX wraps the highlighted text in a paragraph. The browser splits a paragraph
 // out of the highlight span, which leaves the marker on the surrounding
 // whitespace instead of the words, so unwrap it here.
-const Highlight = ({ children }: { children?: ReactNode }) => {
+const Highlight = ({
+  children,
+  ...props
+}: ComponentProps<typeof TextHighlighter>) => {
   const nodes = Children.toArray(children).filter(
     (node) => !(typeof node === "string" && node.trim() === ""),
   );
@@ -31,10 +39,10 @@ const Highlight = ({ children }: { children?: ReactNode }) => {
     isValidElement<{ children?: ReactNode }>(node) &&
     node.type === P
   ) {
-    return <TextHighlighter>{node.props.children}</TextHighlighter>;
+    return <TextHighlighter {...props}>{node.props.children}</TextHighlighter>;
   }
 
-  return <TextHighlighter>{children}</TextHighlighter>;
+  return <TextHighlighter {...props}>{children}</TextHighlighter>;
 };
 
 const components = {

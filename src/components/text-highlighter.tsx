@@ -1,150 +1,172 @@
 "use client";
 
 import {
+  animate,
+  type MotionValue,
   motion,
-  type Transition,
-  type UseInViewOptions,
   useInView,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
 } from "motion/react";
 import {
-  type ElementType,
-  forwardRef,
+  type CSSProperties,
+  type ReactNode,
   useEffect,
-  useImperativeHandle,
   useRef,
   useState,
 } from "react";
+import { waitForMarker } from "~/lib/marker-queue";
 
-type HighlightDirection = "ltr" | "rtl" | "ttb" | "btt";
+/** How fast the marker moves, in pixels per second. */
+const SPEED = 900;
+/** Keeps short highlights from flashing by, in seconds. */
+const MIN_DURATION = 0.7;
+const RADIUS = "0.25em";
+
+type Line = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  /** Distance the marker has travelled when it reaches this line. */
+  start: number;
+};
 
 type TextHighlighterProps = {
-  /** The text content to be highlighted */
-  children: React.ReactNode;
-  /** HTML element to render as @default "span" */
-  as?: ElementType;
-  /** How to trigger the animation @default "inView" */
-  triggerType?: "hover" | "ref" | "inView" | "auto";
-  /** Animation transition configuration */
-  transition?: Transition;
-  /** Options for useInView hook when triggerType is "inView" */
-  useInViewOptions?: UseInViewOptions;
-  /** Class name for the highlighted element */
-  className?: string;
-  /** Highlight color (CSS color string) @default 'hsl(25, 90%, 80%)' */
+  children: ReactNode;
+  /** Any CSS color */
   highlightColor?: string;
-  /** Direction of the highlight animation @default "ltr" */
-  direction?: HighlightDirection;
-} & React.HTMLAttributes<HTMLElement>;
-
-const BACKGROUND_POSITION: Record<HighlightDirection, string> = {
-  ltr: "0% 0%",
-  rtl: "100% 0%",
-  ttb: "0% 0%",
-  btt: "0% 100%",
 };
 
-const getBackgroundSize = (direction: HighlightDirection, filled: boolean) => {
-  if (filled) return "100% 100%";
-  return direction === "ltr" || direction === "rtl" ? "0% 100%" : "100% 0%";
+const LineMarker = ({
+  line,
+  progress,
+  color,
+}: {
+  line: Line;
+  progress: MotionValue<number>;
+  color: string;
+}) => {
+  const width = useTransform(
+    progress,
+    [line.start, line.start + line.width],
+    [0, line.width],
+  );
+
+  return (
+    <motion.span
+      aria-hidden="true"
+      className="absolute -z-10"
+      style={{
+        left: line.left,
+        top: line.top,
+        height: line.height,
+        width,
+        backgroundColor: color,
+        borderRadius: RADIUS,
+      }}
+    />
+  );
 };
 
-export type TextHighlighterRef = {
-  /** Trigger the highlight animation */
-  animate: (direction?: HighlightDirection) => void;
-  /** Reset the highlight animation */
-  reset: () => void;
-};
+/**
+ * Highlights text like a marker would: one line after the other.
+ *
+ * CSS can only fill every line of a wrapped text at once, so each line gets its
+ * own bar while animating. Once done, a plain background takes over, which
+ * keeps following the text when the window is resized.
+ */
+export const TextHighlighter = ({
+  children,
+  highlightColor = "hsl(48, 90%, 80%)",
+}: TextHighlighterProps) => {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const originRef = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(textRef, { once: true, amount: 0.1 });
+  const reduceMotion = useReducedMotion();
+  const progress = useMotionValue(0);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [isDone, setIsDone] = useState(false);
 
-export const TextHighlighter = forwardRef<
-  TextHighlighterRef,
-  TextHighlighterProps
->(
-  (
-    {
-      children,
-      as = "span",
-      triggerType = "inView",
-      transition = { type: "spring", duration: 1, delay: 0, bounce: 0 },
-      useInViewOptions = { once: true, amount: 0.1 },
-      className,
-      highlightColor = "hsl(25, 90%, 80%)",
-      direction = "ltr",
-      ...props
-    },
-    ref,
-  ) => {
-    const componentRef = useRef<HTMLDivElement>(null);
-    const [isAnimating, setIsAnimating] = useState(false);
-    const [isHovered, setIsHovered] = useState(false);
-    const [currentDirection, setCurrentDirection] =
-      useState<HighlightDirection>(direction);
+  useEffect(() => {
+    const text = textRef.current;
+    const originElement = originRef.current;
+    if (!isInView || !text || !originElement) return;
 
-    // Keep the active direction in sync with the prop.
-    useEffect(() => {
-      setCurrentDirection(direction);
-    }, [direction]);
+    if (reduceMotion) {
+      setIsDone(true);
+      return;
+    }
 
-    // Called unconditionally to respect the rules of hooks; only used when
-    // triggerType is "inView".
-    const isInView = useInView(componentRef, useInViewOptions);
+    let controls: ReturnType<typeof animate> | undefined;
 
-    useImperativeHandle(ref, () => ({
-      animate: (animationDirection?: HighlightDirection) => {
-        if (animationDirection) {
-          setCurrentDirection(animationDirection);
-        }
-        setIsAnimating(true);
-      },
-      reset: () => setIsAnimating(false),
-    }));
+    const giveUpTurn = waitForMarker(text, (done) => {
+      const origin = originElement.getBoundingClientRect();
+      let distance = 0;
 
-    const shouldAnimate =
-      triggerType === "hover"
-        ? isHovered
-        : triggerType === "inView"
-          ? isInView
-          : triggerType === "ref"
-            ? isAnimating
-            : triggerType === "auto";
+      setLines(
+        Array.from(text.getClientRects(), (rect) => {
+          const line = {
+            left: rect.left - origin.left,
+            top: rect.top - origin.top,
+            width: rect.width,
+            height: rect.height,
+            start: distance,
+          };
+          distance += rect.width;
+          return line;
+        }),
+      );
 
-    const ElementTag = as || "span";
+      progress.set(0);
+      controls = animate(progress, distance, {
+        duration: Math.max(MIN_DURATION, distance / SPEED),
+        ease: "easeInOut",
+        onComplete: () => {
+          setIsDone(true);
+          done();
+        },
+      });
+    });
 
-    const animatedSize = getBackgroundSize(currentDirection, shouldAnimate);
+    return () => {
+      controls?.stop();
+      giveUpTurn();
+    };
+  }, [isInView, reduceMotion, progress]);
 
-    const highlightStyle = {
-      backgroundImage: `linear-gradient(${highlightColor}, ${highlightColor})`,
-      backgroundRepeat: "no-repeat",
-      backgroundPosition: BACKGROUND_POSITION[currentDirection],
-      backgroundSize: animatedSize,
-      boxDecorationBreak: "clone",
-      WebkitBoxDecorationBreak: "clone",
-      padding: "0.05em 0.2em",
-      borderRadius: "0.25em",
-    } as React.CSSProperties;
+  const textStyle: CSSProperties = {
+    backgroundColor: isDone ? highlightColor : undefined,
+    boxDecorationBreak: "clone",
+    WebkitBoxDecorationBreak: "clone",
+    padding: "0.05em 0.2em",
+    borderRadius: RADIUS,
+  };
 
-    return (
-      <ElementTag
-        ref={componentRef}
-        onMouseEnter={() => triggerType === "hover" && setIsHovered(true)}
-        onMouseLeave={() => triggerType === "hover" && setIsHovered(false)}
-        {...props}
+  return (
+    <span className="relative z-0">
+      <span
+        ref={originRef}
+        aria-hidden="true"
+        className="absolute top-0 left-0"
+      />
+      {!isDone &&
+        lines.map((line) => (
+          <LineMarker
+            key={line.start}
+            line={line}
+            progress={progress}
+            color={highlightColor}
+          />
+        ))}
+      <span
+        ref={textRef}
+        className="text-[14px] text-neutral-700 leading-[1.8]"
+        style={textStyle}
       >
-        <motion.span
-          className={`inline text-[14px] leading-[1.8] text-neutral-700 ${className ?? ""}`}
-          style={highlightStyle}
-          animate={{ backgroundSize: animatedSize }}
-          initial={{
-            backgroundSize: getBackgroundSize(currentDirection, false),
-          }}
-          transition={transition}
-        >
-          {children}
-        </motion.span>
-      </ElementTag>
-    );
-  },
-);
-
-TextHighlighter.displayName = "TextHighlighter";
-
-export default TextHighlighter;
+        {children}
+      </span>
+    </span>
+  );
+};

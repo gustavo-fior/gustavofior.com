@@ -130,6 +130,7 @@ export default function AnimatedAvatar({
         width={size}
         height={size}
         draggable={false}
+        className="select-none"
         style={{ width: "100%", height: "100%", objectFit: "contain" }}
       />
     </div>
