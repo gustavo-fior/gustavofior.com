@@ -40,12 +40,31 @@
       translate 150ms ease-in-out;
   }
 
-  .group:hover .arrow-reveal,
   a:focus-visible .arrow-reveal {
     width: 0.625rem;
     margin-left: 0.25rem;
     opacity: 1;
     translate: 2px 0;
+  }
+
+  @media (hover: hover) {
+    .group:hover .arrow-reveal {
+      width: 0.625rem;
+      margin-left: 0.25rem;
+      opacity: 1;
+      translate: 2px 0;
+    }
+  }
+
+  /* Phones keep :hover on whatever sits where you last tapped, even on the next
+     page, so there the arrow follows the press instead. */
+  @media (hover: none) {
+    .group:active .arrow-reveal {
+      width: 0.625rem;
+      margin-left: 0.25rem;
+      opacity: 1;
+      translate: 2px 0;
+    }
   }
 
   :where(a, button, [tabindex]):focus-visible {
