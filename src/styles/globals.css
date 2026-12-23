@@ -9,6 +9,16 @@
     system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
     "Segoe UI Symbol", "Noto Color Emoji";
   --font-serif: Georgia, ui-serif, Cambria, "Times New Roman", Times, serif;
+
+  /* Second row of the book filters: waits for the books to move out of the way. */
+  --animate-option-in: option-in 200ms ease-out 140ms backwards;
+
+  @keyframes option-in {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+    }
+  }
 }
 
 @layer base {

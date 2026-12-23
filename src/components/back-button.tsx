@@ -15,6 +15,7 @@ import { filtersAtom, isBooksFilterOpenAtom, sortsAtom } from "~/utils/atoms";
 import { useIsMobile } from "~/utils/is-mobile";
 import Filters from "./books/filters";
 import Languages from "./books/languages";
+import { MenuPanel } from "./books/menu";
 import Sorts from "./books/sorts";
 
 const BackButton = () => {
@@ -85,7 +86,7 @@ const BackButton = () => {
     ];
 
     return (
-      <div className="pb-6 pt-0">
+      <div className="pb-9 pt-0">
         <div className="flex items-center justify-between">
           <Link
             href="/"
@@ -118,9 +119,11 @@ const BackButton = () => {
             ))}
           </div>
         </div>
-        <Filters />
-        <Sorts isOpen={isSortsOpen} />
-        <Languages isOpen={isLanguagesOpen} />
+        <MenuPanel>
+          <Filters />
+          <Sorts isOpen={isSortsOpen} />
+          <Languages isOpen={isLanguagesOpen} />
+        </MenuPanel>
       </div>
     );
   }
