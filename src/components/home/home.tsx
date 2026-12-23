@@ -78,7 +78,8 @@ const FadeIn = ({
 };
 
 // The title is the link (or the toggle) to the rest of its section. The arrow
-// shows on hover or focus, and always on touch screens, which can't hover.
+// shows on hover or focus. Touch screens can't hover, so there it shows on press,
+// lingers a moment so a quick tap still shows it, and stays while expanded.
 const SectionTitle = ({
   title,
   icon: Icon,
@@ -88,13 +89,13 @@ const SectionTitle = ({
   icon: LucideIcon;
 } & ({ href: string } | { onClick: () => void; expanded: boolean })) => {
   const className =
-    "group relative flex h-5 w-fit items-baseline gap-2 transition-colors duration-200 before:absolute before:-inset-x-2 before:-inset-y-2 hover:text-neutral-500";
+    "group relative flex h-5 w-fit items-baseline gap-2 transition-colors duration-200 before:absolute before:-inset-x-2 before:-inset-y-2 hover:text-neutral-500 active:text-neutral-500";
 
   const content = (
     <>
       <span className={`${caveat.className} text-lg leading-4.5`}>{title}</span>
       <Icon
-        className="size-2.5 -translate-x-1 opacity-0 [transition:opacity_150ms_ease-out,translate_150ms_ease-out,rotate_300ms_cubic-bezier(0.23,1,0.32,1)] group-aria-expanded:rotate-180 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-opacity [@media(hover:none)]:translate-x-0 [@media(hover:none)]:opacity-100"
+        className="size-2.5 -translate-x-1 opacity-0 [transition:opacity_150ms_ease-out,translate_150ms_ease-out,rotate_300ms_cubic-bezier(0.23,1,0.32,1)] group-aria-expanded:rotate-180 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-opacity touch:delay-[200ms,200ms,0ms] touch:group-active:translate-x-0 touch:group-active:opacity-100 touch:group-active:delay-0 touch:group-aria-expanded:translate-x-0 touch:group-aria-expanded:opacity-100"
         strokeWidth={2.6}
         aria-hidden
       />
@@ -337,6 +338,7 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
                 date={post.date}
                 slug={post.slug}
                 showDate={false}
+                clampOnMobile
               />
             </FadeIn>
           ))}

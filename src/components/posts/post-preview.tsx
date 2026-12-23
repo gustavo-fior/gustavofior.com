@@ -7,6 +7,8 @@ type PostPreviewProps = {
   date: string;
   slug: string;
   showDate?: boolean;
+  /** Cuts the description to one line on phones. */
+  clampOnMobile?: boolean;
 };
 
 const PostPreview = ({
@@ -15,6 +17,7 @@ const PostPreview = ({
   date,
   slug,
   showDate = true,
+  clampOnMobile = false,
 }: PostPreviewProps) => {
   return (
     <Link href={`/blog/${slug}`} className="block w-full">
@@ -29,7 +32,11 @@ const PostPreview = ({
               strokeWidth={2.6}
             />
           </div>
-          <p className="max-w-lg text-sm tracking-[0.01em] text-neutral-400">
+          <p
+            className={`max-w-lg text-sm tracking-[0.01em] text-neutral-400 ${
+              clampOnMobile ? "max-md:line-clamp-1" : ""
+            }`}
+          >
             {description}
           </p>
         </div>
