@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 
 type Frame = "idle" | "blink-half" | "blink" | "hair-moved-half" | "hair-moved";
@@ -121,7 +123,7 @@ export default function AnimatedAvatar({
 
   return (
     <div className={className} style={{ width: size, height: size }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* biome-ignore lint/performance/noImgElement: frames swap too fast for next/image */}
       <img
         src={FRAME_SRC[frame]}
         alt={alt}

@@ -1,4 +1,5 @@
-import { AnimatePresence, motion } from "framer-motion";
+"use client";
+
 import { useAtom } from "jotai";
 import {
   ArrowDownAzIcon,
@@ -7,6 +8,7 @@ import {
   ThumbsUpIcon,
   XIcon,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { sortsAtom } from "~/utils/atoms";
 
 export default function Sorts({ isOpen }: { isOpen: boolean }) {
@@ -40,6 +42,7 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
           className="flex flex-col gap-2"
         >
           <button
+            type="button"
             onClick={() =>
               selectedSort === "BEST"
                 ? setSelectedSort(null)
@@ -64,12 +67,13 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>
           </button>
           <button
+            type="button"
             onClick={() =>
               selectedSort === "WORST"
                 ? setSelectedSort(null)
@@ -94,12 +98,13 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>
           </button>
           <button
+            type="button"
             onClick={() =>
               selectedSort === "ABC"
                 ? setSelectedSort(null)
@@ -121,12 +126,13 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>
           </button>
           <button
+            type="button"
             onClick={() =>
               selectedSort === "ZXY"
                 ? setSelectedSort(null)
@@ -148,7 +154,7 @@ export default function Sorts({ isOpen }: { isOpen: boolean }) {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5  size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5  size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>

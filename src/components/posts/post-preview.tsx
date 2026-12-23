@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 type PostPreviewProps = {
   title: string;
@@ -18,11 +17,11 @@ const PostPreview = ({
   showDate = true,
 }: PostPreviewProps) => {
   return (
-    <Link href={`/blog/post/${slug}`} className="block w-full">
-      <motion.div className="group flex justify-between pb-6">
+    <Link href={`/blog/${slug}`} className="block w-full">
+      <div className="group flex justify-between pb-6">
         <div className="flex flex-col gap-1">
           <div className="flex items-center">
-            <h2 className="text-base transition duration-[150] ease-in-out group-hover:text-neutral-500">
+            <h2 className="text-base transition ease-in-out group-hover:text-neutral-500">
               {title}
             </h2>
             <ArrowRight
@@ -36,11 +35,11 @@ const PostPreview = ({
         </div>
         {showDate && (
           <p className="hidden min-w-fit text-xs  tabular-nums tracking-tighter text-neutral-400/50 md:block">
-            {new Date(date).toLocaleString("default", { month: "2-digit" })}/
+            {new Date(date).toLocaleString("en-US", { month: "2-digit" })}/
             {new Date(date).getFullYear()}
           </p>
         )}
-      </motion.div>
+      </div>
     </Link>
   );
 };

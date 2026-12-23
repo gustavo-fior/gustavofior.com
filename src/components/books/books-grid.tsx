@@ -1,0 +1,242 @@
+"use client";
+
+import { useAtom } from "jotai";
+import { BookmarkCheckIcon, BookmarkIcon, StarIcon } from "lucide-react";
+import { BookCover } from "~/components/book-cover";
+import { BookmarkHeartIcon } from "~/components/icons/bookmark-heart";
+import { BookmarkPlusIcon, BookmarkXIcon } from "~/components/icons/bookmarks";
+import { books } from "~/data/books";
+import {
+  filtersAtom,
+  isBooksFilterOpenAtom,
+  languagesAtom,
+  sortsAtom,
+} from "~/utils/atoms";
+
+export default function BooksGrid() {
+  // State to track the selected status filter. When a status badge is clicked, filter the books by that status
+  const [selectedStatus, setSelectedStatus] = useAtom(filtersAtom);
+  const [selectedSort] = useAtom(sortsAtom);
+  const [selectedLanguage] = useAtom(languagesAtom);
+  const [isFiltersOpen, setIsFiltersOpen] = useAtom(isBooksFilterOpenAtom);
+  const filteredBooks = selectedStatus
+    ? books.filter((book) =>
+        selectedStatus === "LOVE" ? book.love : book.status === selectedStatus,
+      )
+    : books;
+
+  // Apply sorting based on selectedSort
+  const getSortedBooks = () => {
+    const booksCopy = [...filteredBooks];
+
+    switch (selectedSort) {
+      case "BEST":
+        return booksCopy.sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0));
+      case "WORST":
+        return booksCopy.sort((a, b) => {
+          // Books without stars go to the end
+          if (a.stars == null && b.stars == null) return 0;
+          if (a.stars == null) return 1;
+          if (b.stars == null) return -1;
+          return a.stars - b.stars;
+        });
+      case "ABC":
+        return booksCopy.sort((a, b) => {
+          return selectedLanguage === "PT"
+            ? a.name.localeCompare(b.name)
+            : a.englishName.localeCompare(b.englishName);
+        });
+      case "ZXY":
+        return booksCopy.sort((a, b) => {
+          return selectedLanguage === "PT"
+            ? b.name.localeCompare(a.name)
+            : b.englishName.localeCompare(a.englishName);
+        });
+      default: {
+        // Default: reading books first, then by date
+        const readingBooks = booksCopy.filter(
+          (book) => book.status === "READING",
+        );
+        const nonReadingBooks = booksCopy
+          .filter((book) => book.status !== "READING")
+          .sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+          );
+        return [...readingBooks, ...nonReadingBooks];
+      }
+    }
+  };
+
+  const sortedBooks = getSortedBooks();
+
+  return (
+    <div className="flex flex-col pb-48">
+      <div className="mt-2 grid grid-cols-2 gap-12 gap-y-16 md:grid-cols-4">
+        {sortedBooks.map((book) => (
+          <div key={book.name} className="flex flex-col gap-5">
+            <BookCover
+              src={book.coverImageUrl}
+              alt={book.name}
+              width={58}
+              height={90}
+            />
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-row items-center gap-1.5">
+                {book.status === "READ" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isFiltersOpen) setIsFiltersOpen(true);
+                      selectedStatus === "READ"
+                        ? setSelectedStatus(null)
+                        : setSelectedStatus("READ");
+                    }}
+                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-emerald-500 transition-opacity hover:opacity-70"
+                  >
+                    {book.love ? (
+                      <BookmarkHeartIcon size={9} color="emerald" />
+                    ) : (
+                      <BookmarkCheckIcon
+                        className="size-[9px] fill-emerald-100"
+                        strokeWidth={2}
+                      />
+                    )}
+                    Read
+                  </button>
+                )}
+                {book.status === "READING" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isFiltersOpen) setIsFiltersOpen(true);
+                      selectedStatus === "READING"
+                        ? setSelectedStatus(null)
+                        : setSelectedStatus("READING");
+                    }}
+                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-orange-500 transition-opacity hover:opacity-70"
+                  >
+                    {book.love ? (
+                      <BookmarkHeartIcon size={9} color="orange" />
+                    ) : (
+                      <BookmarkIcon
+                        className="size-[9px] fill-orange-100"
+                        strokeWidth={2}
+                      />
+                    )}
+                    Reading
+                  </button>
+                )}
+                {book.status === "BUY" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isFiltersOpen) setIsFiltersOpen(true);
+                      selectedStatus === "BUY"
+                        ? setSelectedStatus(null)
+                        : setSelectedStatus("BUY");
+                    }}
+                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-sky-500 transition-opacity hover:opacity-70"
+                  >
+                    {book.love ? (
+                      <BookmarkHeartIcon size={9} color="sky" />
+                    ) : (
+                      <BookmarkPlusIcon
+                        className="size-[9px] fill-sky-100"
+                        strokeWidth={2}
+                      />
+                    )}
+                    Buy
+                  </button>
+                )}
+                {book.status === "WILL_READ" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isFiltersOpen) setIsFiltersOpen(true);
+                      selectedStatus === "WILL_READ"
+                        ? setSelectedStatus(null)
+                        : setSelectedStatus("WILL_READ");
+                    }}
+                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-amber-500 transition-opacity hover:opacity-70"
+                  >
+                    {book.love ? (
+                      <BookmarkHeartIcon size={9} color="amber" />
+                    ) : (
+                      <BookmarkIcon
+                        className="size-[9px] fill-amber-100"
+                        strokeWidth={2}
+                      />
+                    )}
+                    Will Read
+                  </button>
+                )}
+                {book.status === "LOST" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isFiltersOpen) setIsFiltersOpen(true);
+                      selectedStatus === "LOST"
+                        ? setSelectedStatus(null)
+                        : setSelectedStatus("LOST");
+                    }}
+                    className="flex w-fit select-none items-center gap-[3px] text-[11px] leading-none text-red-500 transition-opacity hover:opacity-70"
+                  >
+                    {book.love ? (
+                      <BookmarkHeartIcon size={9} color="red" />
+                    ) : (
+                      <BookmarkXIcon
+                        className="size-[9px] fill-red-100"
+                        strokeWidth={2}
+                      />
+                    )}
+                    Dropped
+                  </button>
+                )}
+              </div>
+              <p className="pointer-events-none line-clamp-2 text-balance text-sm">
+                {selectedLanguage === "PT" ? book.name : book.englishName}
+              </p>
+              <p className="pointer-events-none mb-1 text-xs tracking-[0.01em] text-neutral-400">
+                {book.author}
+              </p>
+              {book.stars && (
+                <div className="flex items-center gap-0.5">
+                  {/* Full stars */}
+                  {Array.from({ length: Math.floor(book.stars) }).map(
+                    (_, index) => (
+                      <StarIcon
+                        // biome-ignore lint/suspicious/noArrayIndexKey: identical stars, never reordered
+                        key={index}
+                        className="size-[9px] fill-yellow-200 text-yellow-500"
+                        strokeWidth={2}
+                      />
+                    ),
+                  )}
+                  {/* Half star */}
+                  {book.stars % 1 !== 0 && (
+                    <div className="relative size-[9px]">
+                      <StarIcon
+                        className="absolute size-[9px] text-transparent"
+                        strokeWidth={2}
+                      />
+                      <div
+                        className="absolute overflow-hidden"
+                        style={{ width: "50%" }}
+                      >
+                        <StarIcon
+                          className="size-[9px] fill-yellow-200 text-yellow-500"
+                          strokeWidth={2}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

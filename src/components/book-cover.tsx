@@ -1,5 +1,5 @@
-import Image from "next/image";
-import { type CSSProperties } from "react";
+import Image, { getImageProps } from "next/image";
+import type { CSSProperties } from "react";
 
 export function BookCover({
   src,
@@ -12,6 +12,9 @@ export function BookCover({
   width?: number;
   height?: number;
 }) {
+  // The spine is a stretched slice of the cover, so a small copy is enough.
+  const spine = getImageProps({ src, alt: "", width: 256, height: 256 });
+
   return (
     <div
       className="book-scene select-none"
@@ -25,15 +28,13 @@ export function BookCover({
             width={1000}
             height={1000}
             className="pointer-events-none block h-full w-full object-cover"
-            priority
-            quality={100}
             sizes={`${width}px`}
             loading="eager"
           />
         </div>
         <div
           className="book-spine"
-          style={{ backgroundImage: `url(${src})` }}
+          style={{ backgroundImage: `url("${spine.props.src}")` }}
         ></div>
         <div className="book-pages"></div>
       </div>

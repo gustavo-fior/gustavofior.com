@@ -1,14 +1,11 @@
-import { AnimatePresence, motion } from "framer-motion";
+"use client";
+
 import { useAtom, useAtomValue } from "jotai";
-import {
-  BookmarkCheckIcon,
-  BookmarkIcon,
-  BookmarkPlusIcon,
-  BookmarkXIcon,
-  XIcon,
-} from "lucide-react";
+import { BookmarkCheckIcon, BookmarkIcon, XIcon } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { filtersAtom, isBooksFilterOpenAtom } from "~/utils/atoms";
 import { BookmarkHeartIcon } from "../icons/bookmark-heart";
+import { BookmarkPlusIcon, BookmarkXIcon } from "../icons/bookmarks";
 
 export default function Filters() {
   const [selectedStatus, setSelectedStatus] = useAtom(filtersAtom);
@@ -43,6 +40,7 @@ export default function Filters() {
           className="flex w-40 flex-col gap-2 overflow-hidden"
         >
           <button
+            type="button"
             onClick={() => {
               selectedStatus === "READ"
                 ? setSelectedStatus(null)
@@ -67,12 +65,13 @@ export default function Filters() {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>
           </button>
           <button
+            type="button"
             onClick={() =>
               selectedStatus === "READING"
                 ? setSelectedStatus(null)
@@ -97,12 +96,13 @@ export default function Filters() {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>
           </button>
           <button
+            type="button"
             onClick={() =>
               selectedStatus === "BUY"
                 ? setSelectedStatus(null)
@@ -127,12 +127,13 @@ export default function Filters() {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>
           </button>
           <button
+            type="button"
             onClick={() =>
               selectedStatus === "WILL_READ"
                 ? setSelectedStatus(null)
@@ -157,12 +158,13 @@ export default function Filters() {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>
           </button>
           <button
+            type="button"
             onClick={() =>
               selectedStatus === "LOST"
                 ? setSelectedStatus(null)
@@ -187,12 +189,13 @@ export default function Filters() {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>
           </button>
           <button
+            type="button"
             onClick={() =>
               selectedStatus === "LOVE"
                 ? setSelectedStatus(null)
@@ -214,7 +217,7 @@ export default function Filters() {
                   exit={{ opacity: 0, x: -4, filter: "blur(4px)" }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all duration-[150] ease-in-out group-hover:text-neutral-500" />
+                  <XIcon className="ml-px mt-0.5 size-3 text-neutral-400 transition-all ease-in-out group-hover:text-neutral-500" />
                 </motion.div>
               )}
             </AnimatePresence>

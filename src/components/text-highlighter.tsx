@@ -1,21 +1,19 @@
+"use client";
+
 import {
   motion,
   type Transition,
-  useInView,
   type UseInViewOptions,
-} from "framer-motion";
+  useInView,
+} from "motion/react";
 import {
-  Children,
   type ElementType,
   forwardRef,
-  isValidElement,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import P from "~/components/md/P";
 
 type HighlightDirection = "ltr" | "rtl" | "ttb" | "btt";
 
@@ -38,18 +36,16 @@ type TextHighlighterProps = {
   direction?: HighlightDirection;
 } & React.HTMLAttributes<HTMLElement>;
 
-// A paragraph inside the highlight span gets split out by the browser, which
-// leaves the marker on the surrounding whitespace instead of the words.
-const highlightChildren = (children: React.ReactNode) => {
-  const nodes = Children.toArray(children).filter(
-    (node) => !(typeof node === "string" && node.trim() === "")
-  );
+const BACKGROUND_POSITION: Record<HighlightDirection, string> = {
+  ltr: "0% 0%",
+  rtl: "100% 0%",
+  ttb: "0% 0%",
+  btt: "0% 100%",
+};
 
-  if (nodes.length === 1 && isValidElement(nodes[0]) && nodes[0].type === P) {
-    return (nodes[0].props as { children?: React.ReactNode }).children;
-  }
-
-  return children;
+const getBackgroundSize = (direction: HighlightDirection, filled: boolean) => {
+  if (filled) return "100% 100%";
+  return direction === "ltr" || direction === "rtl" ? "0% 100%" : "100% 0%";
 };
 
 export type TextHighlighterRef = {
@@ -75,7 +71,7 @@ export const TextHighlighter = forwardRef<
       direction = "ltr",
       ...props
     },
-    ref
+    ref,
   ) => {
     const componentRef = useRef<HTMLDivElement>(null);
     const [isAnimating, setIsAnimating] = useState(false);
@@ -106,63 +102,19 @@ export const TextHighlighter = forwardRef<
       triggerType === "hover"
         ? isHovered
         : triggerType === "inView"
-        ? isInView
-        : triggerType === "ref"
-        ? isAnimating
-        : triggerType === "auto"
-        ? true
-        : false;
+          ? isInView
+          : triggerType === "ref"
+            ? isAnimating
+            : triggerType === "auto";
 
     const ElementTag = as || "span";
 
-    const getBackgroundSize = (animated: boolean) => {
-      switch (currentDirection) {
-        case "ltr":
-        case "rtl":
-          return animated ? "100% 100%" : "0% 100%";
-        case "ttb":
-        case "btt":
-          return animated ? "100% 100%" : "100% 0%";
-        default:
-          return animated ? "100% 100%" : "0% 100%";
-      }
-    };
-
-    const getBackgroundPosition = () => {
-      switch (currentDirection) {
-        case "ltr":
-          return "0% 0%";
-        case "rtl":
-          return "100% 0%";
-        case "ttb":
-          return "0% 0%";
-        case "btt":
-          return "0% 100%";
-        default:
-          return "0% 0%";
-      }
-    };
-
-    const animatedSize = useMemo(
-      () => getBackgroundSize(shouldAnimate),
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [shouldAnimate, currentDirection]
-    );
-    const initialSize = useMemo(
-      () => getBackgroundSize(false),
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [currentDirection]
-    );
-    const backgroundPosition = useMemo(
-      () => getBackgroundPosition(),
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [currentDirection]
-    );
+    const animatedSize = getBackgroundSize(currentDirection, shouldAnimate);
 
     const highlightStyle = {
       backgroundImage: `linear-gradient(${highlightColor}, ${highlightColor})`,
       backgroundRepeat: "no-repeat",
-      backgroundPosition: backgroundPosition,
+      backgroundPosition: BACKGROUND_POSITION[currentDirection],
       backgroundSize: animatedSize,
       boxDecorationBreak: "clone",
       WebkitBoxDecorationBreak: "clone",
@@ -181,14 +133,16 @@ export const TextHighlighter = forwardRef<
           className={`inline text-[14px] leading-[1.8] text-neutral-700 ${className ?? ""}`}
           style={highlightStyle}
           animate={{ backgroundSize: animatedSize }}
-          initial={{ backgroundSize: initialSize }}
+          initial={{
+            backgroundSize: getBackgroundSize(currentDirection, false),
+          }}
           transition={transition}
         >
-          {highlightChildren(children)}
+          {children}
         </motion.span>
       </ElementTag>
     );
-  }
+  },
 );
 
 TextHighlighter.displayName = "TextHighlighter";

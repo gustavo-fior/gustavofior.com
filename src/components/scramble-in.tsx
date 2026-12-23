@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   useCallback,
@@ -36,7 +38,7 @@ const ScrambleIn = forwardRef<ScrambleInHandle, ScrambleInProps>(
       onStart,
       onComplete,
     },
-    ref
+    ref,
   ) => {
     const [displayText, setDisplayText] = useState("");
     const [isAnimating, setIsAnimating] = useState(false);
@@ -92,13 +94,15 @@ const ScrambleIn = forwardRef<ScrambleInHandle, ScrambleInProps>(
           const remainingSpace = Math.max(0, text.length - visibleLetterCount);
           const currentScrambleCount = Math.min(
             remainingSpace,
-            scrambledLetterCount
+            scrambledLetterCount,
           );
 
           // Generate scrambled text
           const scrambledPart = Array(currentScrambleCount)
             .fill(0)
-            .map(() => characters[Math.floor(Math.random() * characters.length)])
+            .map(
+              () => characters[Math.floor(Math.random() * characters.length)],
+            )
             .join("");
 
           setDisplayText(text.slice(0, visibleLetterCount) + scrambledPart);
@@ -139,7 +143,7 @@ const ScrambleIn = forwardRef<ScrambleInHandle, ScrambleInProps>(
         </span>
       </>
     );
-  }
+  },
 );
 
 ScrambleIn.displayName = "ScrambleIn";

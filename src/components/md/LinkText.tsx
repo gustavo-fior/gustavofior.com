@@ -1,5 +1,7 @@
-import { AnimatePresence, motion } from "framer-motion";
+"use client";
+
 import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -28,9 +30,10 @@ const LinkText = ({ children, href = "" }: LinkTextProps) => {
         <Image
           src={getGoogleFavicon(href || "")}
           alt=""
-          width={256}
-          height={256}
-          className="my-0 mb-[3px] ml-[3px] mr-1.5 inline-block size-[12px] rounded-sm"
+          width={12}
+          height={12}
+          unoptimized
+          className="my-0 mb-[3px] ml-[3px] mr-1.5 inline-block size-[12px] rounded-xs"
         />
       )}
 

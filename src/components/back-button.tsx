@@ -1,20 +1,21 @@
-import { AnimatePresence, motion } from "framer-motion";
+"use client";
+
+import { useAtom } from "jotai";
 import {
   ArrowDownUpIcon,
   LanguagesIcon,
   ListFilterIcon,
   Redo2Icon,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useRouter } from "next/router";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { isBooksFilterOpenAtom } from "~/utils/atoms";
 import { useIsMobile } from "~/utils/is-mobile";
 import Filters from "./books/filters";
-import Sorts from "./books/sorts";
 import Languages from "./books/languages";
-import { useAtom } from "jotai";
-import { isBooksFilterOpenAtom } from "~/utils/atoms";
+import Sorts from "./books/sorts";
 
 const BackButton = () => {
   const pathname = usePathname();
@@ -30,15 +31,15 @@ const BackButton = () => {
     setIsFiltersOpen(false);
     setIsSortsOpen(false);
     setIsLanguagesOpen(false);
-    void router.push("/");
+    router.push("/");
   };
 
   if (isMobile && pathname !== "/" && pathname !== "/books") {
     return (
       <div className="pb-6 pt-0">
         <Link
-          href={pathname.includes("/blog/post/") ? "/blog" : "/"}
-          className="group flex items-center gap-1.5 text-neutral-400 transition-all duration-[150] ease-in-out hover:text-neutral-500"
+          href={pathname.startsWith("/blog/") ? "/blog" : "/"}
+          className="group flex items-center gap-1.5 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
         >
           <Redo2Icon
             className="mb-0.5 size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
@@ -54,8 +55,8 @@ const BackButton = () => {
     return (
       <div className="flex items-center gap-12 pb-6 pt-0">
         <Link
-          href={pathname.includes("/blog/post/") ? "/blog" : "/"}
-          className="group flex items-center gap-1.5 text-neutral-400 transition-all duration-[150] ease-in-out hover:text-neutral-500"
+          href={pathname.startsWith("/blog/") ? "/blog" : "/"}
+          className="group flex items-center gap-1.5 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
         >
           <Redo2Icon
             className="mb-0.5 size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
@@ -79,8 +80,9 @@ const BackButton = () => {
               transition={{ duration: 0.25, ease: "easeInOut" }}
             >
               <button
+                type="button"
                 onClick={handleBackFromBooks}
-                className="group flex cursor-pointer items-center gap-1.5 text-neutral-400 transition-all duration-[150] ease-in-out hover:text-neutral-500"
+                className="group flex cursor-pointer items-center gap-1.5 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
               >
                 <Redo2Icon
                   className="mb-0.5 size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
@@ -97,10 +99,11 @@ const BackButton = () => {
               className="pt-6"
             >
               <button
+                type="button"
                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
                 className={`group flex cursor-pointer items-center gap-1.5 ${
                   isFiltersOpen ? "text-neutral-400" : "text-neutral-400"
-                } transition-all duration-[150] ease-in-out hover:text-neutral-500`}
+                } transition-all ease-in-out hover:text-neutral-500`}
               >
                 <ListFilterIcon className="mb-0.5 size-3" strokeWidth={2} />
                 <span className="text-sm  tracking-[0.01em]">Filters</span>
@@ -115,10 +118,11 @@ const BackButton = () => {
               className="pt-6"
             >
               <button
+                type="button"
                 onClick={() => setIsSortsOpen(!isSortsOpen)}
                 className={`group flex cursor-pointer items-center gap-1.5 ${
                   isSortsOpen ? "text-neutral-400" : "text-neutral-400"
-                } transition-all duration-[150] ease-in-out hover:text-neutral-500`}
+                } transition-all ease-in-out hover:text-neutral-500`}
               >
                 <ArrowDownUpIcon className="mb-0.5 size-3" strokeWidth={2} />
                 <span className="text-sm  tracking-[0.01em]">Sort</span>
@@ -133,10 +137,11 @@ const BackButton = () => {
               className="pt-6"
             >
               <button
+                type="button"
                 onClick={() => setIsLanguagesOpen(!isLanguagesOpen)}
                 className={`group flex cursor-pointer items-center gap-1.5 ${
                   isLanguagesOpen ? "text-neutral-400" : "text-neutral-400"
-                } transition-all duration-[150] ease-in-out hover:text-neutral-500`}
+                } transition-all ease-in-out hover:text-neutral-500`}
               >
                 <LanguagesIcon className="mb-0.5 size-3" strokeWidth={2} />
                 <span className="text-sm  tracking-[0.01em]">Lang</span>
@@ -160,8 +165,8 @@ const BackButton = () => {
           className="sticky top-0 pb-4 pt-0 md:fixed md:left-[calc(50%-26rem)] md:top-[5.2rem] md:pb-0 md:pt-0 lg:left-[calc(50%-29rem)]"
         >
           <Link
-            href={pathname.includes("/blog/post/") ? "/blog" : "/"}
-            className="group flex items-center gap-1.5 text-neutral-400 transition-all duration-[150] ease-in-out hover:text-neutral-500"
+            href={pathname.startsWith("/blog/") ? "/blog" : "/"}
+            className="group flex items-center gap-1.5 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
           >
             <Redo2Icon
               className="mb-0.5 size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"

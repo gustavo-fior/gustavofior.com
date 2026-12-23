@@ -1,5 +1,7 @@
-import { AnimatePresence, motion } from "framer-motion";
+"use client";
+
 import { useAtom } from "jotai";
+import { AnimatePresence, motion } from "motion/react";
 import { languagesAtom } from "~/utils/atoms";
 
 export default function Languages({ isOpen }: { isOpen: boolean }) {
@@ -33,6 +35,7 @@ export default function Languages({ isOpen }: { isOpen: boolean }) {
           className="flex flex-col gap-2"
         >
           <button
+            type="button"
             onClick={() => setSelectedLanguage("PT")}
             className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
               selectedLanguage === "PT" || selectedLanguage === null
@@ -41,6 +44,7 @@ export default function Languages({ isOpen }: { isOpen: boolean }) {
             }`}
           >
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="12"
               height="12"
@@ -77,6 +81,7 @@ export default function Languages({ isOpen }: { isOpen: boolean }) {
             PT
           </button>
           <button
+            type="button"
             onClick={() => setSelectedLanguage("EN")}
             className={`flex w-fit select-none items-center gap-[5px] text-[12px]  tracking-[0.01em] text-neutral-400 transition-opacity hover:opacity-70 ${
               selectedLanguage === "EN" || selectedLanguage === null
@@ -85,6 +90,7 @@ export default function Languages({ isOpen }: { isOpen: boolean }) {
             }`}
           >
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               width="12"
               height="12"

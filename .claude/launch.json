@@ -3,8 +3,14 @@
   "configurations": [
     {
       "name": "dev",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "production",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "start"],
       "port": 3000
     }
   ]

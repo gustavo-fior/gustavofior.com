@@ -1,6 +1,18 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif: Georgia, ui-serif, Cambria, "Times New Roman", Times, serif;
+}
+
+@layer base {
+  /* Tailwind 4 dropped the hand cursor on buttons. */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 @layer components {
   ::selection {
@@ -17,8 +29,11 @@
   .arrow-reveal {
     width: 0;
     opacity: 0;
-    transition: width 150ms ease-in-out, margin-left 150ms ease-in-out,
-      opacity 150ms ease-in-out, translate 150ms ease-in-out;
+    transition:
+      width 150ms ease-in-out,
+      margin-left 150ms ease-in-out,
+      opacity 150ms ease-in-out,
+      translate 150ms ease-in-out;
   }
 
   /* `translate`, not `transform` — the latter would clobber Tailwind's rotate-180
@@ -38,15 +53,15 @@
     background-color: #f0f0f0;
     /* Spread shadow fakes padding around the element without shifting layout */
     box-shadow: 0 0 0 4px #f0f0f0;
-    transition: background-color 150ms ease-in-out, box-shadow 150ms ease-in-out;
-  }
-
-  firefox-scrollbar-fix {
-    scrollbar-width: none;
+    transition:
+      background-color 150ms ease-in-out,
+      box-shadow 150ms ease-in-out;
   }
 
   html {
     background-color: #fafafa;
+    /* Same as ::-webkit-scrollbar above, for Firefox */
+    scrollbar-width: none;
   }
 
   body {

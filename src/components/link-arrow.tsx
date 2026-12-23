@@ -14,7 +14,7 @@ const LinkArrow = ({ children, href, className }: LinkArrowProps) => {
       target={`${
         href.startsWith("http") || href.startsWith("mailto") ? "_blank" : ""
       }`}
-      className={`group flex items-center transition-all duration-[150] ease-in-out hover:text-neutral-500 ${
+      className={`group flex items-center transition-all ease-in-out hover:text-neutral-500 ${
         className ?? ""
       }`}
     >
