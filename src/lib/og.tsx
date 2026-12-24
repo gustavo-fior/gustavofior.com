@@ -4,23 +4,19 @@ import { ImageResponse } from "next/og";
 
 const MAX_TITLE_LENGTH = 60;
 
-const loadFont = (file: string) =>
-  fs.readFile(path.join(process.cwd(), "assets", file));
+const loadFont = () =>
+  fs.readFile(path.join(process.cwd(), "assets", "Caveat-Regular.ttf"));
 
-const render = async (
-  element: React.ReactElement,
-  fontFile: string,
-  weight: 400 | 500,
-) =>
+const render = async (element: React.ReactElement) =>
   new ImageResponse(element, {
     width: 1200,
     height: 630,
     fonts: [
       {
-        name: "Gelasio",
-        data: await loadFont(fontFile),
+        name: "Caveat",
+        data: await loadFont(),
         style: "normal",
-        weight,
+        weight: 400,
       },
     ],
   });
@@ -42,9 +38,9 @@ export const renderSiteImage = () =>
         style={{
           marginLeft: 96,
           marginTop: 280,
-          fontSize: 96,
-          fontFamily: "Gelasio",
-          fontWeight: 500,
+          fontSize: 128,
+          fontFamily: "Caveat",
+          fontWeight: 400,
           color: "#000000",
           lineHeight: 1.4,
         }}
@@ -52,8 +48,6 @@ export const renderSiteImage = () =>
         Gustavo Fior
       </div>
     </div>,
-    "Gelasio-Medium.ttf",
-    500,
   );
 
 export const renderPostImage = (title: string) =>
@@ -73,8 +67,8 @@ export const renderPostImage = (title: string) =>
       <div
         style={{
           width: "100%",
-          fontSize: 96,
-          fontFamily: "Gelasio",
+          fontSize: 128,
+          fontFamily: "Caveat",
           fontWeight: 400,
           color: "#000000",
           lineHeight: 1.05,
@@ -86,6 +80,4 @@ export const renderPostImage = (title: string) =>
           : title}
       </div>
     </div>,
-    "Gelasio-Regular.ttf",
-    400,
   );
