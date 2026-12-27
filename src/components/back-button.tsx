@@ -50,7 +50,7 @@ const BackButton = () => {
           className="group flex items-center gap-2 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
         >
           <Redo2Icon
-            className="size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
+            className="size-3 -translate-y-[0.5px] rotate-180 -scale-y-100 cursor-pointer text-xl"
             strokeWidth={2}
           />
           <span className="text-sm tracking-[0.01em]">Back</span>
@@ -65,6 +65,7 @@ const BackButton = () => {
       {
         label: "Filters",
         Icon: ListFilterIcon,
+        iconClassName: "-translate-y-[0.5px]",
         isOpen: isFiltersOpen,
         setIsOpen: setIsFiltersOpen,
         isActive: hasFilter,
@@ -72,6 +73,7 @@ const BackButton = () => {
       {
         label: "Sort",
         Icon: ArrowDownUpIcon,
+        iconClassName: "",
         isOpen: isSortsOpen,
         setIsOpen: setIsSortsOpen,
         isActive: hasSort,
@@ -79,6 +81,7 @@ const BackButton = () => {
       {
         label: "Lang",
         Icon: LanguagesIcon,
+        iconClassName: "",
         isOpen: isLanguagesOpen,
         setIsOpen: setIsLanguagesOpen,
         isActive: false,
@@ -94,29 +97,31 @@ const BackButton = () => {
             className="group flex items-center gap-2 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
           >
             <Redo2Icon
-              className="size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
+              className="size-3 -translate-y-[0.5px] rotate-180 -scale-y-100 cursor-pointer text-xl"
               strokeWidth={2}
             />
             <span className="text-sm tracking-[0.01em]">Back</span>
           </Link>
           <div className="flex items-center gap-5">
-            {menus.map(({ label, Icon, isOpen, setIsOpen, isActive }) => (
-              <button
-                key={label}
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => {
-                  closeMenus();
-                  setIsOpen(!isOpen);
-                }}
-                className={`relative flex items-center gap-2 transition-colors before:absolute before:-inset-x-2.5 before:-inset-y-3 ${
-                  isOpen || isActive ? "text-neutral-700" : "text-neutral-400"
-                }`}
-              >
-                <Icon className="size-3" strokeWidth={2} />
-                <span className="text-sm tracking-[0.01em]">{label}</span>
-              </button>
-            ))}
+            {menus.map(
+              ({ label, Icon, iconClassName, isOpen, setIsOpen, isActive }) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => {
+                    closeMenus();
+                    setIsOpen(!isOpen);
+                  }}
+                  className={`relative flex items-center gap-2 transition-colors before:absolute before:-inset-x-2.5 before:-inset-y-3 ${
+                    isOpen || isActive ? "text-neutral-700" : "text-neutral-400"
+                  }`}
+                >
+                  <Icon className={`size-3 ${iconClassName}`} strokeWidth={2} />
+                  <span className="text-sm tracking-[0.01em]">{label}</span>
+                </button>
+              ),
+            )}
           </div>
         </div>
         <MenuPanel>
@@ -145,7 +150,7 @@ const BackButton = () => {
                 className="group flex cursor-pointer items-center gap-2 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
               >
                 <Redo2Icon
-                  className="size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
+                  className="size-3 -translate-y-[0.5px] rotate-180 -scale-y-100 cursor-pointer text-xl"
                   strokeWidth={2}
                 />
                 <span className="text-sm  tracking-[0.01em]">Back</span>
@@ -165,7 +170,10 @@ const BackButton = () => {
                   isFiltersOpen ? "text-neutral-400" : "text-neutral-400"
                 } transition-all ease-in-out hover:text-neutral-500`}
               >
-                <ListFilterIcon className="size-3" strokeWidth={2} />
+                <ListFilterIcon
+                  className="size-3 -translate-y-[0.5px]"
+                  strokeWidth={2}
+                />
                 <span className="text-sm  tracking-[0.01em]">Filters</span>
               </button>
             </motion.div>
@@ -232,7 +240,7 @@ const BackButton = () => {
             className="group flex items-center gap-2 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
           >
             <Redo2Icon
-              className="size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
+              className="size-3 -translate-y-[0.5px] rotate-180 -scale-y-100 cursor-pointer text-xl"
               strokeWidth={2}
             />
             <span className="text-sm  tracking-[0.01em]">Back</span>
