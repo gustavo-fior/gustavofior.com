@@ -1,8 +1,8 @@
 import { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
 
-// Files twice the size of the cover on screen: an exact fit looks soft once the
-// book is tilted in 3D. Three densities are enough for a fixed size, and listing
+// Files twice the size of the cover on screen, to match `.book-front`, which is
+// drawn at 2x and scaled down so it stays sharp once tilted in 3D. Three densities are enough for a fixed size, and listing
 // every breakpoint for each book made the books page's HTML heavy.
 const OVERSAMPLE = 2;
 

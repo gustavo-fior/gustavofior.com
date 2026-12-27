@@ -167,12 +167,18 @@
     transform-style: preserve-3d;
     transform: rotateY(-14deg);
   }
+  /* Drawn at twice its size and scaled back down: browsers rasterize the cover
+     flat before tilting it, and at 1x that leaves it soft or jagged. */
   .book-front {
     position: absolute;
-    inset: 0;
-    border-radius: 0 2px 2px 0;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 200%;
+    border-radius: 0 4px 4px 0;
     overflow: hidden;
-    transform: translateZ(10px);
+    transform-origin: 0 0;
+    transform: translateZ(10px) scale(0.5);
   }
   .book-front::after {
     content: "";
