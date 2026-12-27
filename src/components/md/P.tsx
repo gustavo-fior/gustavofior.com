@@ -14,7 +14,9 @@ const P = ({ children }: PProps) => {
   const Tag = hasImage ? "div" : "p";
 
   return (
-    <Tag className="text-[14px] leading-[1.8] text-neutral-700">{children}</Tag>
+    <Tag className="text-pretty text-[14px] leading-[1.8] text-neutral-700">
+      {children}
+    </Tag>
   );
 };
 

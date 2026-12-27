@@ -231,4 +231,57 @@
     );
     filter: blur(4px);
   }
+
+  /* Post links. These are the timings for leaving: the arrow goes quickly and
+     the icon settles back. Hover swaps them, so whatever is arriving always
+     comes in slightly after what is leaving. */
+  .link-icon,
+  .link-arrow {
+    transition-property: opacity, transform, filter;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .link-icon {
+    transition-duration: 220ms;
+    transition-delay: 30ms;
+  }
+  .link-arrow {
+    opacity: 0;
+    transition-duration: 140ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link-text:hover .link-icon {
+      opacity: 0;
+      transition-duration: 180ms;
+      transition-delay: 0ms;
+    }
+    .link-text:hover .link-arrow {
+      opacity: 1;
+      transition-duration: 260ms;
+      transition-delay: 40ms;
+    }
+  }
+  /* Reduced motion keeps the fade above and skips the travel. */
+  @media (hover: hover) and (pointer: fine) and (
+      prefers-reduced-motion: no-preference
+    ) {
+    .link-text:not(:hover) .link-arrow {
+      transform: translate(-50%, 50%) scale(0.8);
+      filter: blur(1.5px);
+    }
+    .link-text:hover .link-icon {
+      transform: translate(50%, -50%) scale(0.8);
+      filter: blur(1.5px);
+    }
+  }
+  /* Keyboard focus swaps them at once. */
+  .link-text:focus-visible .link-icon {
+    opacity: 0;
+    transition: none;
+  }
+  .link-text:focus-visible .link-arrow {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
 }

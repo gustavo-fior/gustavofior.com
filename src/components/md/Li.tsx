@@ -6,7 +6,7 @@ interface LiProps {
 
 const Li = ({ children }: LiProps) => {
   return (
-    <li className="py-1 text-[14px] leading-relaxed text-neutral-700">
+    <li className="text-pretty py-1 text-[14px] leading-relaxed text-neutral-700">
       {children}
     </li>
   );

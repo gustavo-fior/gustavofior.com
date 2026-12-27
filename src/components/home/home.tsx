@@ -7,7 +7,7 @@ import {
   ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -53,27 +53,30 @@ const FadeIn = ({
 }) => {
   const MotionTag = as === "li" ? motion.li : motion.div;
   return (
-    <MotionTag
-      initial={animate ? { opacity: 0, filter: "blur(4px)", y: 12 } : false}
-      animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-      transition={{
-        // opacity + blur resolve quickly so crisp content appears early...
-        duration: 0.3,
-        delay: animate ? staggerDelay(index) : 0,
-        ease: [0, -0.02, 0.49, 0.99],
-        // ...while `y` keeps sliding on a gentler easeOutCubic well after the
-        // blur is gone, so the movement is actually perceived rather than
-        // hidden under the blur.
-        y: {
-          duration: 0.7,
+    // Keeps the fade but drops the slide for people who ask for less motion.
+    <MotionConfig reducedMotion="user">
+      <MotionTag
+        initial={animate ? { opacity: 0, filter: "blur(4px)", y: 12 } : false}
+        animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+        transition={{
+          // opacity + blur resolve quickly so crisp content appears early...
+          duration: 0.3,
           delay: animate ? staggerDelay(index) : 0,
-          ease: [0.33, 1, 0.68, 1],
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </MotionTag>
+          ease: [0, -0.02, 0.49, 0.99],
+          // ...while `y` keeps sliding on a gentler easeOutCubic well after the
+          // blur is gone, so the movement is actually perceived rather than
+          // hidden under the blur.
+          y: {
+            duration: 0.7,
+            delay: animate ? staggerDelay(index) : 0,
+            ease: [0.33, 1, 0.68, 1],
+          },
+        }}
+        className={className}
+      >
+        {children}
+      </MotionTag>
+    </MotionConfig>
   );
 };
 

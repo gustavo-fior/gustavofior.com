@@ -1,2 +1,4 @@
 User-Agent: *
 Allow: /
+
+Sitemap: https://www.gustavofior.com/sitemap.xml

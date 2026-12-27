@@ -141,6 +141,8 @@ export const TextHighlighter = ({
     boxDecorationBreak: "clone",
     WebkitBoxDecorationBreak: "clone",
     padding: "0.05em 0.2em",
+    // Lets the color spill past the words without pushing the text around.
+    margin: "0 -0.2em",
     borderRadius: RADIUS,
   };
 
