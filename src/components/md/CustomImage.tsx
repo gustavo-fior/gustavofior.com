@@ -33,7 +33,7 @@ const CustomImage = ({ src, alt }: ImageProps) => (
       sizes="(min-width: 768px) 664px, 100vw"
       className="h-auto w-full rounded-xl [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[22px]"
       style={{
-        outline: "1px solid rgba(0, 0, 0, 0.05)",
+        outline: "1px solid rgba(0, 0, 0, 0.07)",
         outlineOffset: "-1px",
       }}
     />
