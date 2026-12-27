@@ -9,10 +9,15 @@ import { getGoogleFavicon } from "~/utils/google-favicon";
 
 interface LinkTextProps {
   href?: string;
+  hasIconBorder?: boolean;
   children?: React.ReactNode;
 }
 
-const LinkText = ({ children, href = "" }: LinkTextProps) => {
+const LinkText = ({
+  children,
+  href = "",
+  hasIconBorder = false,
+}: LinkTextProps) => {
   const [isHovering, setIsHovering] = useState(false);
   return (
     <Link
@@ -33,7 +38,9 @@ const LinkText = ({ children, href = "" }: LinkTextProps) => {
           width={12}
           height={12}
           unoptimized
-          className="my-0 mb-[3px] ml-[3px] mr-1.5 inline-block size-[12px] rounded-xs"
+          className={`my-0 mb-[3px] ml-[3px] mr-1.5 inline-block size-[12px] rounded-xs ${
+            hasIconBorder ? "outline-1 -outline-offset-1 outline-black/16" : ""
+          }`}
         />
       )}
 

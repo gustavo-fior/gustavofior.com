@@ -5,6 +5,7 @@ import {
   isValidElement,
   type ReactNode,
 } from "react";
+import A from "~/components/md/A";
 import Code from "~/components/md/Code";
 import CustomImage from "~/components/md/CustomImage";
 import H1 from "~/components/md/H1";
@@ -14,7 +15,6 @@ import H4 from "~/components/md/H4";
 import Hr from "~/components/md/Hr";
 import Italic from "~/components/md/Italic";
 import Li from "~/components/md/Li";
-import LinkText from "~/components/md/LinkText";
 import OrderedList from "~/components/md/Ol";
 import P from "~/components/md/P";
 import Quote from "~/components/md/Quote";
@@ -54,7 +54,7 @@ const components = {
   em: Italic,
   li: Li,
   p: P,
-  a: LinkText,
+  a: A,
   blockquote: Quote,
   ul: UnorderedList,
   ol: OrderedList,
