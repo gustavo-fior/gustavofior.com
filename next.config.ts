@@ -1,4 +1,5 @@
 import createMDX from "@next/mdx";
+import { withDialKit } from "dialkit/next";
 import type { NextConfig } from "next";
 import { books } from "./src/data/books";
 
@@ -37,4 +38,4 @@ const withMDX = createMDX({
   },
 });
 
-export default withMDX(nextConfig);
+export default withDialKit(withMDX(nextConfig));

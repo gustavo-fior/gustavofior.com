@@ -8,10 +8,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import AnimatedAvatar from "~/components/animated-avatar";
+import Avatar from "~/components/avatar/avatar";
 import { BookCover } from "~/components/book-cover";
 import { VercelLogo } from "~/components/icons/vercel-logo";
 import LinkArrow from "~/components/link-arrow";
@@ -24,6 +25,13 @@ import {
   expandedProjectsAtom,
   languagesAtom,
 } from "~/utils/atoms";
+
+// Opt in locally with NEXT_PUBLIC_AVATAR_DIALS=1 bun run dev.
+const Portrait =
+  process.env.NODE_ENV === "development" &&
+  process.env.NEXT_PUBLIC_AVATAR_DIALS === "1"
+    ? dynamic(() => import("~/components/avatar/character"), { ssr: false })
+    : Avatar;
 
 interface HomeProps {
   /** Latest posts, newest first. */
@@ -166,10 +174,11 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
           animate={shouldAnimate}
           className="flex flex-col items-start"
         >
-          <AnimatedAvatar
-            size={96}
+          <Portrait
+            size={64}
+            className="mb-2"
             alt="Gustavo Fior"
-            className="-ml-[1.35rem] -mt-4"
+            motion={{ sway: 0 }}
           />
         </FadeIn>
         <FadeIn
