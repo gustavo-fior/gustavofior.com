@@ -5,11 +5,7 @@ interface ItalicProps {
 }
 
 const Italic = ({ children }: ItalicProps) => {
-  return (
-    <span className="font-normal italic leading-relaxed text-neutral-700">
-      {children}
-    </span>
-  );
+  return <span className="font-normal italic leading-relaxed">{children}</span>;
 };
 
 export default Italic;

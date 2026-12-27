@@ -37,7 +37,7 @@ const LinkText = ({
       </span>
     )}
 
-    <span className="inline-block text-neutral-800 underline decoration-neutral-300 decoration-1 underline-offset-2 transition-[text-decoration-color] duration-200 ease-out group-hover:decoration-neutral-500">
+    <span className="inline-block underline decoration-neutral-300 decoration-1 underline-offset-3 transition-[text-decoration-color] duration-200 ease-out group-hover:decoration-neutral-500">
       {children}
     </span>
   </Link>
