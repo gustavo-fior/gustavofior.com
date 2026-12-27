@@ -13,8 +13,6 @@ export interface Pose {
   /** Below 0 the corners of the mouth turn down. */
   smile: number;
   breeze: number;
-  /** Closes one eye. */
-  wink: number;
   /** Lets both lids sink, slower and heavier than a blink. */
   doze: number;
   /** Knits the brows and hardens the eyes. */
@@ -37,7 +35,6 @@ export const neutral: Pose = {
   blink: 0,
   smile: 0.75,
   breeze: 0,
-  wink: 0,
   doze: 0,
   annoyed: 0,
   glasses: 0,

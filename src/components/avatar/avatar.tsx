@@ -27,7 +27,6 @@ interface AvatarProps {
 
 const BLINK = 205;
 const GUST = 2400;
-const WINK = 380;
 // Clicks closer together than this count as pestering.
 const PESTER = 700;
 const PATIENCE = 5;
@@ -38,7 +37,6 @@ const ASLEEP = DROWSY + 2400;
 
 // Expressions, and how many milliseconds each takes to come and go.
 const MOODS = {
-  wink: 42,
   doze: 420,
   annoyed: 85,
   glasses: 150,
@@ -52,7 +50,6 @@ const REACTIONS: Record<string, Mood> = {
   surf: "wet",
 };
 const calm = (): Record<Mood, number> => ({
-  wink: 0,
   doze: 0,
   annoyed: 0,
   glasses: 0,
@@ -66,10 +63,10 @@ const pulse = (elapsed: number, duration: number) =>
 // A gust rocks the hair back and forth: a small swing, a big one, a small one.
 const rock = (elapsed: number) =>
   pulse(elapsed, GUST) * (0.4 - 0.6 * Math.cos((6 * Math.PI * elapsed) / GUST));
-// A wink or a splash of water brightens the smile, sleep softens it and too many
-// clicks wipe it off.
+// A splash of water brightens the smile, sleep softens it and too many clicks
+// wipe it off.
 const grin = (smile: number, mood: Record<Mood, number>) => {
-  const happy = smile + 0.3 * mood.wink + 0.2 * mood.wet - 0.2 * mood.doze;
+  const happy = smile + 0.2 * mood.wet - 0.2 * mood.doze;
   return happy + (-0.45 - happy) * mood.annoyed;
 };
 // Anywhere from half to one and a half times the average, in milliseconds.
@@ -138,7 +135,6 @@ export default function Avatar({
     let forgetAt = 0;
     let pokes = 0;
     let pokedAt = Number.NEGATIVE_INFINITY;
-    let winkUntil = 0;
     let annoyedUntil = 0;
     let activeAt = 0;
 
@@ -150,7 +146,6 @@ export default function Avatar({
         forgetAt = 0;
       }
       if (reaction) goal[reaction] = 1;
-      if (now < winkUntil) goal.wink = 1;
       if (now < annoyedUntil) goal.annoyed = 1;
       else if (now < pokedAt + PESTER)
         goal.annoyed = 0.25 * Math.max(0, pokes - 2);
@@ -255,7 +250,6 @@ export default function Avatar({
       const settled = settling === 0 && drift === 0;
       const changes = [
         forgetAt,
-        winkUntil,
         annoyedUntil,
         pokedAt + PESTER,
         activeAt + DROWSY,
@@ -335,11 +329,6 @@ export default function Avatar({
       pokes = now < pokedAt + PESTER ? pokes + 1 : 1;
       pokedAt = now;
       if (pokes >= PATIENCE || now < annoyedUntil) annoyedUntil = now + GRUDGE;
-      else if (pokes < 3) winkUntil = now + WINK;
-      else {
-        winkUntil = 0;
-        blinkAt = now;
-      }
       wake();
     };
     const restart = () => {

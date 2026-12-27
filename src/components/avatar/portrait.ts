@@ -166,9 +166,7 @@ export function portrait(density = 3) {
   }
   function eye(side: number, p: Pose, s: Look) {
     const own = side < 0 ? EYES.left : EYES.right;
-    // Only one eye winks.
-    const wink = side < 0 ? p.wink : 0;
-    const awake = (1 - p.blink) * (1 - p.doze) * (1 - wink);
+    const awake = (1 - p.blink) * (1 - p.doze);
     const open =
       awake *
       (1 - 0.2 * p.annoyed) *
@@ -216,7 +214,7 @@ export function portrait(density = 3) {
 
     // Brow: two tones in broad patches, blunt by the nose, thin at the end.
     c.save();
-    const browDrop = 2.6 * wink + 2 * p.doze + 3.4 * p.annoyed;
+    const browDrop = 2 * p.doze + 3.4 * p.annoyed;
     c.translate(0, 0.5 - s.browHeight - 24 + p.gazeY * 1.55 + browDrop);
     c.scale(side < 0 ? 0.99 : 0.95, s.browWeight / 1.18);
     c.translate(0, 24);
@@ -277,14 +275,14 @@ export function portrait(density = 3) {
     const lower: [number, number, number][] = [];
     for (const [x, top, weight, bottom] of own.lids) {
       const middle = Math.max(0, 1 - (x / 13) ** 2);
-      // A wink curves up over the cheek, sleepy lids hang down.
-      const closed = bottom + (0.55 - 4.2 * wink + 1.4 * p.doze) * middle;
+      // Sleepy lids hang down.
+      const closed = bottom + (0.55 + 1.4 * p.doze) * middle;
       const upperY = closed + (top - closed) * open + follow * middle;
       const lowerY =
         closed +
         (bottom - closed) * open +
         (follow * (p.gazeY > 0 ? 0.74 : 0.59) - raise) * middle;
-      lash.push([x, upperY, weight * (1 + 0.55 * wink + 0.3 * p.doze)]);
+      lash.push([x, upperY, weight * (1 + 0.3 * p.doze)]);
       lower.push([x, Math.max(upperY, lowerY), 0]);
     }
     const at = (stroke: Stroke) => stroke.map(([x, y]) => `${x} ${y}`);
@@ -991,7 +989,6 @@ export function portrait(density = 3) {
       p.yaw,
       p.smile,
       p.blink,
-      p.wink,
       p.doze,
       p.annoyed,
       p.wet,
