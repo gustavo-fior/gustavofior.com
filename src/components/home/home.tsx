@@ -275,12 +275,6 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
                   logo="/logos/5devs.png"
                 />
                 <ProjectPreview
-                  title="Option"
-                  description="The best GEO platform for marketing teams."
-                  link="https://tryoption.ai/"
-                  logo="/logos/option.png"
-                />
-                <ProjectPreview
                   title="Itzam"
                   description="AI integration has never been so easy."
                   link="https://itz.am/"
@@ -292,18 +286,6 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
                   description="My girlfriend's med-school writings."
                   link="https://rafaresumos.com.br/"
                   logo="/logos/rafa.png"
-                />
-                <ProjectPreview
-                  title="Ache o Pet"
-                  description="Lost & found for dogs and cats."
-                  link="https://acheopet.vercel.app/"
-                  logo="/logos/ache-o-pet.png"
-                />
-                <ProjectPreview
-                  title="Censorfy"
-                  description="AI content moderation API."
-                  link="https://censorfy.vercel.app/"
-                  logo="/logos/censorfy.png"
                 />
                 <ProjectPreview
                   title="Mind"
