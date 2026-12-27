@@ -27,6 +27,37 @@ interface AvatarProps {
 
 const BLINK = 205;
 const GUST = 2400;
+const WINK = 380;
+// Clicks closer together than this count as pestering.
+const PESTER = 700;
+const PATIENCE = 5;
+const GRUDGE = 2400;
+// Heavy lids first, fast asleep a little later.
+const DROWSY = 30_000;
+const ASLEEP = DROWSY + 2400;
+
+// Expressions, and how many milliseconds each takes to come and go.
+const MOODS = {
+  wink: 42,
+  doze: 420,
+  annoyed: 85,
+  glasses: 150,
+  wet: 170,
+};
+type Mood = keyof typeof MOODS;
+const moods = Object.keys(MOODS) as Mood[];
+// What pointing at an element with data-avatar="…" brings out.
+const REACTIONS: Record<string, Mood> = {
+  reading: "glasses",
+  surf: "wet",
+};
+const calm = (): Record<Mood, number> => ({
+  wink: 0,
+  doze: 0,
+  annoyed: 0,
+  glasses: 0,
+  wet: 0,
+});
 const limit = (value: number) => Math.max(-1, Math.min(1, value));
 const pulse = (elapsed: number, duration: number) =>
   elapsed < 0 || elapsed >= duration
@@ -35,6 +66,12 @@ const pulse = (elapsed: number, duration: number) =>
 // A gust rocks the hair back and forth: a small swing, a big one, a small one.
 const rock = (elapsed: number) =>
   pulse(elapsed, GUST) * (0.4 - 0.6 * Math.cos((6 * Math.PI * elapsed) / GUST));
+// A wink or a splash of water brightens the smile, sleep softens it and too many
+// clicks wipe it off.
+const grin = (smile: number, mood: Record<Mood, number>) => {
+  const happy = smile + 0.3 * mood.wink + 0.2 * mood.wet - 0.2 * mood.doze;
+  return happy + (-0.45 - happy) * mood.annoyed;
+};
 // Anywhere from half to one and a half times the average, in milliseconds.
 const around = (seconds: number) => seconds * 1000 * (0.5 + Math.random());
 
@@ -48,6 +85,7 @@ export default function Avatar({
   pose,
 }: AvatarProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const poke = useRef<() => void>(undefined);
   const settings = useRef({ look, motion, pose });
   const refresh = useRef<() => void>(undefined);
   // The poster is the resting pose, painted ahead of time. It covers the wait
@@ -95,6 +133,31 @@ export default function Avatar({
     let last = 0;
     let blinkAt = 0;
     let gustAt = 0;
+    const mood = calm();
+    let reaction: Mood | undefined;
+    let forgetAt = 0;
+    let pokes = 0;
+    let pokedAt = Number.NEGATIVE_INFINITY;
+    let winkUntil = 0;
+    let annoyedUntil = 0;
+    let activeAt = 0;
+
+    // Where every expression is heading right now.
+    const feel = (now: number) => {
+      const goal = calm();
+      if (forgetAt && now >= forgetAt) {
+        reaction = undefined;
+        forgetAt = 0;
+      }
+      if (reaction) goal[reaction] = 1;
+      if (now < winkUntil) goal.wink = 1;
+      if (now < annoyedUntil) goal.annoyed = 1;
+      else if (now < pokedAt + PESTER)
+        goal.annoyed = 0.25 * Math.max(0, pokes - 2);
+      if (now >= activeAt + ASLEEP) goal.doze = 1;
+      else if (now >= activeAt + DROWSY) goal.doze = 0.5;
+      return goal;
+    };
 
     const stop = () => {
       cancelAnimationFrame(animation);
@@ -124,13 +187,26 @@ export default function Avatar({
           current[key] = target[key];
         settling += Math.abs(target[key] - current[key]);
       }
+      const goal = feel(now);
+      for (const key of moods) {
+        // Dozing off is slow, waking up is not.
+        const lag = key === "doze" && !goal.doze ? 70 : MOODS[key];
+        mood[key] += (goal[key] - mood[key]) * (1 - Math.exp(-elapsed / lag));
+        if (Math.abs(goal[key] - mood[key]) < 0.004) mood[key] = goal[key];
+        settling += Math.abs(goal[key] - mood[key]);
+      }
       if (now >= blinkAt + BLINK) blinkAt = now + around(move.blinkEvery);
       if (now >= gustAt + GUST) gustAt = now + around(move.breezeEvery);
       // A setting that got shorter should not wait for the old, longer pause.
       blinkAt = Math.min(blinkAt, now + move.blinkEvery * 1500);
       gustAt = Math.min(gustAt, now + move.breezeEvery * 1500);
+      if (goal.doze) blinkAt = Number.POSITIVE_INFINITY;
 
-      const { x, y, attention } = current;
+      // Asleep, the head comes back to the middle.
+      const awake = 1 - mood.doze;
+      const x = current.x * awake;
+      const y = current.y * awake;
+      const attention = current.attention * awake;
       const turn = move.moveHead ? move.follow : 0;
       const drift = move.moveHead ? move.sway : 0;
       const sway = drift * (1 - attention);
@@ -144,17 +220,21 @@ export default function Avatar({
               sway * 0.07 * Math.sin(now / 2300),
             pitch:
               y * (0.085 - 0.02 * x * x) * turn +
-              sway * 0.03 * Math.sin(now / 1700),
+              sway * 0.03 * Math.sin(now / 1700) +
+              0.03 * mood.doze,
             roll: x * 0.01 * turn + sway * 0.02 * Math.sin(now / 3100),
             gazeX: x * 0.85 * move.follow,
             gazeY: y * 0.85 * move.follow,
             // Relax the smile slightly when looking away.
-            smile:
+            smile: grin(
               neutral.smile +
-              0.25 * attention -
-              Math.min(1, turn) * (0.11 * x * x + 0.04 * y * y),
+                0.25 * attention -
+                Math.min(1, turn) * (0.11 * x * x + 0.04 * y * y),
+              mood,
+            ),
             blink: Math.min(1, 1.3 * pulse(now - blinkAt, BLINK)),
             breeze: move.breeze * rock(now - gustAt),
+            ...mood,
           };
       // Shoulders catch up after the head. Held angles settle immediately.
       const held = settings.current.pose;
@@ -173,7 +253,15 @@ export default function Avatar({
           ? 0
           : drift * 3 * Math.sin(now / 740);
       const settled = settling === 0 && drift === 0;
-      const next = Math.min(blinkAt, gustAt) - now;
+      const changes = [
+        forgetAt,
+        winkUntil,
+        annoyedUntil,
+        pokedAt + PESTER,
+        activeAt + DROWSY,
+        activeAt + ASLEEP,
+      ].filter((time) => time > now);
+      const next = Math.min(blinkAt, gustAt, ...changes) - now;
       const moving = !settled || next <= 0;
       painter.draw({
         settled,
@@ -206,13 +294,59 @@ export default function Avatar({
     const release = () => {
       if (reduced.matches) return;
       target.x = target.y = target.attention = 0;
+      reaction = undefined;
+      wake();
+    };
+    // Any sign of life keeps him up, or wakes him with a couple of blinks.
+    const stir = () => {
+      const now = performance.now();
+      const dozing = now >= activeAt + DROWSY;
+      activeAt = now;
+      if (!dozing) return;
+      blinkAt = now + 420;
+      wake();
+    };
+    const react = (element: EventTarget | null, lasting = 0) => {
+      const marked =
+        element instanceof Element
+          ? element.closest<HTMLElement>("[data-avatar]")
+          : null;
+      const wanted = REACTIONS[marked?.dataset.avatar ?? ""];
+      if (lasting && !wanted) return;
+      forgetAt = lasting ? performance.now() + lasting : 0;
+      if (reaction === wanted && !lasting) return;
+      reaction = wanted;
+      wake();
+    };
+    const point = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") react(event.target);
+    };
+    // Fingers can't hover, so a tap lasts a moment. Scrolling never gets here.
+    const tap = (event: PointerEvent) => {
+      if (event.pointerType === "touch") react(event.target, 2600);
+    };
+    const focus = (event: FocusEvent) => {
+      const { target: focused } = event;
+      if (focused instanceof Element && focused.matches(":focus-visible"))
+        react(event.type === "focusin" ? focused : null);
+    };
+    poke.current = () => {
+      const now = performance.now();
+      pokes = now < pokedAt + PESTER ? pokes + 1 : 1;
+      pokedAt = now;
+      if (pokes >= PATIENCE || now < annoyedUntil) annoyedUntil = now + GRUDGE;
+      else if (pokes < 3) winkUntil = now + WINK;
+      else {
+        winkUntil = 0;
+        blinkAt = now;
+      }
       wake();
     };
     const restart = () => {
       stop();
       measure();
       const now = performance.now();
-      last = now;
+      last = activeAt = now;
       blinkAt = now + 2300;
       gustAt = now + 950;
       wake();
@@ -240,12 +374,23 @@ export default function Avatar({
       ? window.requestIdleCallback(begin, { timeout: 1500 })
       : window.setTimeout(begin, 200);
     refresh.current = wake;
-    window.addEventListener("pointermove", follow);
-    window.addEventListener("resize", zoomed);
-    window.visualViewport?.addEventListener("resize", zoomed);
-    document.documentElement.addEventListener("pointerleave", release);
-    document.addEventListener("visibilitychange", restart);
-    reduced.addEventListener("change", restart);
+    const listening = new AbortController();
+    const { signal } = listening;
+    const quiet = { signal, passive: true, capture: true };
+    for (const sign of ["pointermove", "pointerdown", "keydown", "scroll"])
+      window.addEventListener(sign, stir, quiet);
+    window.addEventListener("pointermove", follow, { signal });
+    window.addEventListener("resize", zoomed, { signal });
+    window.visualViewport?.addEventListener("resize", zoomed, { signal });
+    document.documentElement.addEventListener("pointerleave", release, {
+      signal,
+    });
+    document.addEventListener("pointerover", point, { signal });
+    document.addEventListener("pointerup", tap, { signal });
+    document.addEventListener("focusin", focus, { signal });
+    document.addEventListener("focusout", focus, { signal });
+    document.addEventListener("visibilitychange", restart, { signal });
+    reduced.addEventListener("change", restart, { signal });
     return () => {
       if (window.cancelIdleCallback) window.cancelIdleCallback(later);
       else clearTimeout(later);
@@ -253,21 +398,19 @@ export default function Avatar({
       // Bring the still image back until the next first frame.
       setPainted(false);
       refresh.current = undefined;
+      poke.current = undefined;
       stop();
       observer.disconnect();
       clearTimeout(zooming);
-      window.removeEventListener("pointermove", follow);
-      window.removeEventListener("resize", zoomed);
-      window.visualViewport?.removeEventListener("resize", zoomed);
-      document.documentElement.removeEventListener("pointerleave", release);
-      document.removeEventListener("visibilitychange", restart);
-      reduced.removeEventListener("change", restart);
+      listening.abort();
     };
   }, [resolution, size]);
 
   return (
-    <span
-      className={`relative block select-none overflow-hidden rounded-b-[5%] ${className}`}
+    <button
+      type="button"
+      onClick={() => poke.current?.()}
+      className={`relative block cursor-pointer touch-manipulation select-none [-webkit-tap-highlight-color:transparent] overflow-hidden rounded-b-[5%] ${className}`}
       style={{ width: size, height: size }}
     >
       <Image
@@ -282,6 +425,6 @@ export default function Avatar({
         unoptimized
       />
       <canvas ref={canvas} className="absolute inset-0 size-full" aria-hidden />
-    </span>
+    </button>
   );
 }

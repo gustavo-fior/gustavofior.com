@@ -198,7 +198,14 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
             >
               <VercelLogo />
             </Link>{" "}
-            who loves to build, surf, and learn new things.
+            who loves to build,{" "}
+            <span
+              data-avatar="surf"
+              className="relative before:absolute before:-inset-x-1.5 before:-inset-y-1"
+            >
+              surf
+            </span>
+            , and learn new things.
           </p>
         </FadeIn>
       </div>
@@ -318,7 +325,7 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
           <SectionTitle title="Writing" icon={ArrowRight} href="/blog" />
         </FadeIn>
         {/* Less than Projects: the last post already ends with more space. */}
-        <ul className="flex flex-col pb-5">
+        <ul className="flex flex-col pb-5" data-avatar="reading">
           {posts.map((post, i) => (
             <FadeIn
               as="li"

@@ -1,4 +1,4 @@
-import { headShapes, type Look, type Pose } from "./look";
+import { headShapes, type Look, type Pose, SUNBURN } from "./look";
 import {
   buildModel,
   faceOffset,
@@ -8,7 +8,7 @@ import {
   spot,
   type Vertex,
 } from "./model";
-import { portrait } from "./portrait";
+import { mix, portrait } from "./portrait";
 
 // A small orthographic software renderer keeps the pixel grid stable and avoids
 // a WebGL dependency for a single portrait. The bust fills a square VIEW units
@@ -174,6 +174,55 @@ const FOLDS = [
   [90, 172, 118, 148, 6, 0.3],
 ] as const;
 
+// Water barely tints the hair. It flattens the tufts and draws the strands
+// out long and unbroken; `place` then hangs them over the forehead in points.
+function soak(look: Look, wet: number): Look {
+  if (!wet) return look;
+  return {
+    ...look,
+    hairColor: mix(look.hairColor, "#7d4316", 0.5 * wet),
+    volume: look.volume - 0.05 * wet,
+    fringe: look.fringe + 17 * wet,
+    sweep: look.sweep + 6 * wet,
+    spikes: look.spikes - 0.62 * wet,
+    strands: look.strands + 0.45 * wet,
+    chop: look.chop - 0.34 * wet,
+    gloss: look.gloss + 0.7 * wet,
+  };
+}
+
+// Strand width and wave place the pattern itself. Easing them would slide every
+// strand across the head, so the wet pattern fades in over the dry one instead.
+const soaked = (look: Look) => ({
+  width: look.strandWidth + 0.5,
+  wave: look.strandWave - 0.5,
+});
+
+// Reading glasses, in the same units as the face. Both halves mirror.
+const LENS = { x: 28.5, y: -6, wide: 19, tall: 16.5, round: 14 };
+const RIM = 1.8;
+const HINGE = 57;
+// Distance to the middle of the rim, negative inside the lens.
+function lens(x: number, y: number) {
+  const across = Math.abs(Math.abs(x) - LENS.x) - LENS.wide + LENS.round,
+    down = Math.abs(y - LENS.y) - LENS.tall + LENS.round;
+  return (
+    far(Math.max(0, across), Math.max(0, down)) +
+    Math.min(0, Math.max(across, down)) -
+    LENS.round
+  );
+}
+// Distance to the frame: both rims, the bridge and the hinges.
+function frame(x: number, y: number) {
+  const side = Math.abs(x);
+  let near = Math.abs(lens(x, y));
+  if (side < LENS.x - LENS.wide + 1)
+    near = Math.min(near, Math.abs(y - LENS.y + 5.5 - 0.03 * x * x));
+  if (side > LENS.x + LENS.wide - 1)
+    near = Math.min(near, far(Math.max(0, side - HINGE), y - LENS.y + 6));
+  return near - RIM;
+}
+
 // Slope and openness of the sculpted features, in face coordinates. The face
 // is symmetric, so only one half is stored.
 const DETAIL = 2;
@@ -334,10 +383,14 @@ export function createRenderer(
   return (
     p: Pose,
     pixels: Uint8ClampedArray,
-    style: Look,
+    look: Look,
     body: Pick<Pose, "yaw" | "pitch"> = p,
     breath = 0,
   ) => {
+    const style = soak(look, p.wet);
+    const dryStrands = { width: look.strandWidth, wave: look.strandWave };
+    const wetStrands = soaked(look);
+    const breeze = p.breeze * (1 - 0.55 * p.wet);
     const model = meshes ?? buildModel(thumbnail);
     meshes = model;
     // The eyes cover the remaining angle once the head has turned.
@@ -394,6 +447,10 @@ export function createRenderer(
       v - u * (slant[Math.max(0, Math.min(255, Math.round(v) + 128))] ?? 0);
     const skinTint = rgb(style.skinColor).map(
       (v, i) => v / ([245, 195, 160][i] ?? 1),
+    ) as Point;
+    // The face and ears burn in their own texture.
+    const neckTint = skinTint.map(
+      (v, i) => v * (1 + ((SUNBURN[i] ?? 1) - 1) * p.wet),
     ) as Point;
     const hairColor = rgb(style.hairColor);
     const cloth = rgb(style.outfitColor);
@@ -513,14 +570,27 @@ export function createRenderer(
           (1 - 0.85 * ease(-78, -96, y) * ease(-20, -44, x));
         x =
           x * widthAt(y) * (1 - (spike ? 0.12 : 0.065) * trim) +
-          free * (style.sweep - p.breeze * 7);
-        y = y * style.volume + free * (style.fringe - p.breeze * 5);
+          free * (style.sweep - breeze * 7);
+        y = y * style.volume + free * (style.fringe - breeze * 5);
         // Lift the centre of the fringe and leave longer points at the temples.
         if (name === "lock" && z > 35) {
           const tip = ease(-75, -49, y) * ease(-24, -40, y) * ease(35, 60, z);
           y +=
             tip *
             (-2 * spot((x + 8) / 20, 0) + 4 * spot((Math.abs(x) - 48) / 8, 0));
+        }
+        if (p.wet) {
+          // The crown lies flat on the skull.
+          y += p.wet * 9 * ease(-84, -112, y);
+          x *= 1 - 0.035 * p.wet * ease(-30, -70, y);
+          // Wet ends cling together, so the fringe parts into a few points.
+          const hang = p.wet * ease(-72, -46, y) * ease(20, 45, z);
+          // Each point forms where it will end up, whatever the hair is doing.
+          const settled =
+            x + free * (look.sweep + 6 - style.sweep + breeze * 7);
+          const gather = (settled + 5) / 3.3;
+          x -= 3 * hang * Math.sin(gather);
+          y += hang * (4 + 8.5 * Math.cos(gather) + 3 * Math.sin(settled / 9));
         }
         // Pull the short ends into the curve of the forehead and temples.
         if (name === "lock" && z > 0 && y > -65) {
@@ -873,9 +943,9 @@ export function createRenderer(
         const groove = spot((m + 34 - (v - 105) * 0.28) / 5, (v - 118) / 28);
         const border = ease(41, 50, Math.abs(u)) * ease(145, 117, v);
         const warmth = style.neckDetail * (20 * groove + 11 * border);
-        r = (246 + 107 * brush) * skinTint[0];
-        g = (196 + 10 * lit + 242 * brush - warmth) * skinTint[1];
-        b = (156 + 11 * lit + 230 * brush - warmth) * skinTint[2];
+        r = (246 + 107 * brush) * neckTint[0];
+        g = (196 + 10 * lit + 242 * brush - warmth) * neckTint[1];
+        b = (156 + 11 * lit + 230 * brush - warmth) * neckTint[2];
         shine = 0.04;
         open *= 0.88;
         // The jaw keeps the sky off the throat.
@@ -980,32 +1050,36 @@ export function createRenderer(
         const armX = restX - 14 - style.part * 0.5,
           armY = restY + 22;
         const along = Math.atan2(armX, -armY) * 52;
-        const ring =
-          (far(armX * 0.92, armY) +
-            0.39 * Math.abs(along) +
-            style.strandWave * 5 * drift(along / 19, restY / 24)) /
-          style.strandWidth;
-        // Stagger the highlights in the direction of growth. These
-        // coordinates turn with the head, including on the far temple.
-        const lane = strokeCoordinate(ring / 4.3);
-        const run = strokeCoordinate(
-          along / 6.9 + 0.29 * lane + 0.35 * drift(lane, along / 15),
-        );
-        const flow =
-          0.55 * drift(ring / 4, along / 16) +
-          0.21 * drift(ring / 1.5 + 40, along / 8) +
-          1.04 * style.chop * drift(lane, run) -
-          0.2 * spot((restX - 16 - style.part) / 16, (restY + 69) / 6);
+        const reachOut = far(armX * 0.92, armY) + 0.39 * Math.abs(along);
+        const waver = 5 * drift(along / 19, restY / 24);
         // Break the sweep into alternating ridges as it curves down the temple.
         const fringe =
           ease(-94, -67, restY) * ease(32, -14, restX) * ease(0, 34, back);
-        const ridge =
-          fringe > 0
-            ? Math.sin(ring * 0.64 + 1.55 * drift(along / 9, ring / 8))
-            : 0;
+        const strand = ({ width, wave }: typeof dryStrands) => {
+          const ring = (reachOut + wave * waver) / width;
+          // Stagger the highlights in the direction of growth. These
+          // coordinates turn with the head, including on the far temple.
+          const lane = strokeCoordinate(ring / 4.3);
+          const run = strokeCoordinate(
+            along / 6.9 + 0.29 * lane + 0.35 * drift(lane, along / 15),
+          );
+          const flow =
+            0.55 * drift(ring / 4, along / 16) +
+            0.21 * drift(ring / 1.5 + 40, along / 8) +
+            1.04 * style.chop * drift(lane, run) -
+            0.2 * spot((restX - 16 - style.part) / 16, (restY + 69) / 6);
+          const ridge =
+            fringe > 0
+              ? Math.sin(ring * 0.64 + 1.55 * drift(along / 9, ring / 8))
+              : 0;
+          return 0.66 * flow + fringe * 0.35 * ridge;
+        };
+        let strands = strand(p.wet < 1 ? dryStrands : wetStrands);
+        if (p.wet > 0 && p.wet < 1)
+          strands += (strand(wetStrands) - strands) * p.wet;
         tone =
           ((1 - 0.48 * fringe) * clump * style.clumps +
-            (0.66 * flow + fringe * 0.35 * ridge) * style.strands) *
+            strands * style.strands) *
           style.contrast;
         if (name === "lock") {
           // Dark at the sides of a tuft, so each one stands apart.
@@ -1152,6 +1226,17 @@ export function createRenderer(
         r = hairColor[0] * (1 + (red - 1) * Math.abs(t));
         g = hairColor[1] * (1 + (green - 1) * Math.abs(t));
         b = hairColor[2] * (1 + (blue - 1) * Math.abs(t));
+        if (p.wet) {
+          // Water catches the light on the ridges as pale, narrow streaks.
+          const glisten =
+            0.8 *
+            ease(0.35, 1, p.wet) *
+            ease(0.42, 0.75, light) *
+            ease(0.06, 0.24, drift((hairX + 0.6 * hairY) / 3.2, hairY / 26));
+          r += (250 - r) * glisten;
+          g += (212 - g) * glisten;
+          b += (160 - b) * glisten;
+        }
       } else {
         let red = table[step] ?? 1,
           green = table[step + 1] ?? 1,
@@ -1412,5 +1497,133 @@ export function createRenderer(
         }
     };
     for (let dab = 0; dab < columns ** 2; dab++) contour(dab);
+    if (!p.glasses) return;
+
+    // Lay a colour over what is already painted, paper included.
+    const cover = (at: number, tone: Point, amount: number) => {
+      const below = packed[at] ?? 0;
+      const under = (below >>> 24) / 255;
+      const alpha = amount + under * (1 - amount);
+      if (!alpha) return;
+      const channel = (n: 0 | 1 | 2) =>
+        Math.round(
+          (tone[n] * amount +
+            ((below >>> (n * 8)) & 255) * under * (1 - amount)) /
+            alpha,
+        );
+      packed[at] =
+        (Math.round(alpha * 255) << 24) |
+        (channel(2) << 16) |
+        (channel(1) << 8) |
+        channel(0);
+    };
+    // The glasses sit on a flat plane in front of the eyes, so every pixel maps
+    // straight back onto them. They come down from the forehead as they fade in.
+    const faint = 1 - p.glasses;
+    const drop = -26 * faint;
+    const seen = 1 - faint ** 2;
+    const pin = (x: number, y: number, z: number): Point => {
+      const out: Point = [0, 0, 0];
+      rotate(x * style.width * HEAD_SCALE, y * HEAD_SCALE, z * HEAD_SCALE, out);
+      const near = perspectiveAt(out[2]);
+      return [
+        resolution / 2 + (out[0] * near + shift) * scale,
+        resolution / 2 + (out[1] * near - MIDDLE + drop) * scale,
+        out[2],
+      ];
+    };
+    const front = 67;
+    const zero = pin(0, 0, front),
+      right = pin(1, 0, front),
+      below = pin(0, 1, front);
+    const xx = right[0] - zero[0],
+      xy = right[1] - zero[1],
+      yx = below[0] - zero[0],
+      yy = below[1] - zero[1];
+    const turn = xx * yy - xy * yx;
+    const unitSize = Math.sqrt(Math.abs(turn));
+    // While still faint, a warmer brown keeps the skin from turning green.
+    const FRAME: Point = [44 + 76 * faint, 27 + 23 * faint, 20 + 8 * faint];
+    // Slightly soft edges tighten to a single pixel on the way.
+    const blur = 5 * faint;
+    const spread = 1 + blur * unitSize;
+    const smooth = Math.min(1, spread - 1);
+    // How much of a pixel lies inside an edge, `depth` pixels past it.
+    const within = (depth: number) => {
+      const t = clamp(0.5 + depth / spread);
+      return t + (t * t * (3 - 2 * t) - t) * smooth;
+    };
+    // The same for a line, which thins out as its two edges blur together.
+    const rim = RIM * unitSize;
+    const stroke = (away: number) =>
+      seen * (within(rim - away) - within(-rim - away));
+    // The arms run back over the ears and slip under the hair.
+    for (const side of [-1, 1]) {
+      const from = pin(side * HINGE, LENS.y - 6, front),
+        to = pin(side * 64, LENS.y - 3, 0);
+      const dx = to[0] - from[0],
+        dy = to[1] - from[1];
+      const thick = rim + spread / 2;
+      for (
+        let j = Math.max(0, Math.floor(Math.min(from[1], to[1]) - thick - 1));
+        j <= Math.min(resolution - 1, Math.max(from[1], to[1]) + thick + 1);
+        j++
+      )
+        for (
+          let i = Math.max(0, Math.floor(Math.min(from[0], to[0]) - thick - 1));
+          i <= Math.min(resolution - 1, Math.max(from[0], to[0]) + thick + 1);
+          i++
+        ) {
+          const t = clamp(
+            ((i - from[0]) * dx + (j - from[1]) * dy) / (dx * dx + dy * dy),
+          );
+          const amount = stroke(
+            far(i - from[0] - dx * t, j - from[1] - dy * t),
+          );
+          const dab = Math.floor(j / cell) * columns + Math.floor(i / cell);
+          const z = from[2] + (to[2] - from[2]) * t;
+          if (amount && z > (depth[dab] ?? 0) - 4)
+            cover(j * resolution + i, FRAME, amount);
+        }
+    }
+    const reachX = (HINGE + 4) * Math.abs(xx) + 26 * Math.abs(yx) + spread / 2,
+      reachY = (HINGE + 4) * Math.abs(xy) + 26 * Math.abs(yy) + spread / 2;
+    const lastRow = Math.min(resolution - 1, zero[1] + reachY),
+      lastColumn = Math.min(resolution - 1, zero[0] + reachX);
+    for (let j = Math.max(0, Math.floor(zero[1] - reachY)); j <= lastRow; j++)
+      for (
+        let i = Math.max(0, Math.floor(zero[0] - reachX));
+        i <= lastColumn;
+        i++
+      ) {
+        const at = j * resolution + i;
+        const x = ((i - zero[0]) * yy - (j - zero[1]) * yx) / turn,
+          y = ((j - zero[1]) * xx - (i - zero[0]) * xy) / turn;
+        // A soft shadow on the skin, away from the light.
+        if (part[at] === 1) {
+          const shade = clamp(1 - frame(x + 2 * farSide, y - 4) / (3 + blur));
+          if (shade) cover(at, [122, 66, 40], 0.3 * shade * p.glasses ** 2);
+        }
+        // The glass follows the frame, or its glare shows up on bare skin.
+        const inside = p.glasses ** 3 * within(-lens(x, y) * unitSize);
+        if (inside) {
+          // Two slanted streaks of light on clear glass.
+          const streak = Math.abs(x) - LENS.x + 0.8 * (y - LENS.y);
+          const glare =
+            0.2 * spot((streak + 17) / 4, 0) +
+            0.12 * spot((streak + 8) / 1.6, 0);
+          cover(at, [255, 250, 240], inside * (0.02 + glare));
+        }
+        const amount = stroke((frame(x, y) + RIM) * unitSize);
+        if (amount) {
+          // The top of the rim catches the light.
+          const top = ease(LENS.y + 4, LENS.y - LENS.tall, y);
+          cover(
+            at,
+            [FRAME[0] + 44 * top, FRAME[1] + 28 * top, FRAME[2] + 18 * top],
+            amount,
+          );
+        }
+      }
   };
 }

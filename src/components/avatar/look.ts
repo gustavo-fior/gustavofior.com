@@ -10,9 +10,23 @@ export interface Pose {
   gazeX: number;
   gazeY: number;
   blink: number;
+  /** Below 0 the corners of the mouth turn down. */
   smile: number;
   breeze: number;
+  /** Closes one eye. */
+  wink: number;
+  /** Lets both lids sink, slower and heavier than a blink. */
+  doze: number;
+  /** Knits the brows and hardens the eyes. */
+  annoyed: number;
+  /** Slides the glasses down from the forehead as they fade in. */
+  glasses: number;
+  /** A surf: soaked hair, skin caught by the sun, sunscreen under the eyes. */
+  wet: number;
 }
+
+// Skin after a day in the sun, as a tint over its usual colour.
+export const SUNBURN = [0.98, 0.91, 0.88] as const;
 
 export const neutral: Pose = {
   yaw: 0,
@@ -23,6 +37,11 @@ export const neutral: Pose = {
   blink: 0,
   smile: 0.75,
   breeze: 0,
+  wink: 0,
+  doze: 0,
+  annoyed: 0,
+  glasses: 0,
+  wet: 0,
 };
 
 // Half widths at the forehead, cheeks, jaw and chin, then the length below the

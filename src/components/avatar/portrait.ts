@@ -1,4 +1,4 @@
-import type { Look, Pose } from "./look";
+import { type Look, type Pose, SUNBURN } from "./look";
 import { seam } from "./model";
 
 function channels(hex: string) {
@@ -166,8 +166,12 @@ export function portrait(density = 3) {
   }
   function eye(side: number, p: Pose, s: Look) {
     const own = side < 0 ? EYES.left : EYES.right;
+    // Only one eye winks.
+    const wink = side < 0 ? p.wink : 0;
+    const awake = (1 - p.blink) * (1 - p.doze) * (1 - wink);
     const open =
-      (1 - p.blink) *
+      awake *
+      (1 - 0.2 * p.annoyed) *
       (s.openness / 0.84) *
       (1 - 0.14 * Math.max(0, side * s.eyeUneven));
     const lift = (side < 0 ? 1.7 : 1.1) * (p.smile - 0.75);
@@ -212,10 +216,12 @@ export function portrait(density = 3) {
 
     // Brow: two tones in broad patches, blunt by the nose, thin at the end.
     c.save();
-    c.translate(0, 0.5 - s.browHeight - 24 + p.gazeY * 1.55);
+    const browDrop = 2.6 * wink + 2 * p.doze + 3.4 * p.annoyed;
+    c.translate(0, 0.5 - s.browHeight - 24 + p.gazeY * 1.55 + browDrop);
     c.scale(side < 0 ? 0.99 : 0.95, s.browWeight / 1.18);
     c.translate(0, 24);
-    c.transform(1, 0.06 * (s.browArch - 1), 0, 1, 0, 0);
+    const browTilt = 0.06 * (s.browArch - 1) - 0.27 * p.annoyed;
+    c.transform(1, browTilt, 0, 1, 0, 0);
     const brow = new Path2D(own.brow);
     c.lineJoin = "round";
     c.strokeStyle = `${s.browColor}38`;
@@ -265,19 +271,20 @@ export function portrait(density = 3) {
     // Both edges share their endpoints through the entire blink. The upper
     // lid follows the gaze and the smiling cheek lifts the lower lid.
     const rest = side < 0 ? -5.3 : -4.4;
-    const raise = ((s.squint - 0.5) * 4 + lift) * open;
+    const raise = ((s.squint - 0.5) * 4 + lift + 3.2 * p.annoyed) * open;
     const follow = p.gazeY * open * (p.gazeY > 0 ? 2.2 : 1.05);
     const lash: [number, number, number][] = [];
     const lower: [number, number, number][] = [];
     for (const [x, top, weight, bottom] of own.lids) {
       const middle = Math.max(0, 1 - (x / 13) ** 2);
-      const closed = bottom + 0.55 * middle;
+      // A wink curves up over the cheek, sleepy lids hang down.
+      const closed = bottom + (0.55 - 4.2 * wink + 1.4 * p.doze) * middle;
       const upperY = closed + (top - closed) * open + follow * middle;
       const lowerY =
         closed +
         (bottom - closed) * open +
         (follow * (p.gazeY > 0 ? 0.74 : 0.59) - raise) * middle;
-      lash.push([x, upperY, weight]);
+      lash.push([x, upperY, weight * (1 + 0.55 * wink + 0.3 * p.doze)]);
       lower.push([x, Math.max(upperY, lowerY), 0]);
     }
     const at = (stroke: Stroke) => stroke.map(([x, y]) => `${x} ${y}`);
@@ -286,7 +293,7 @@ export function portrait(density = 3) {
     // The lid between fold and lashes, then the fold itself.
     wash(deep ? "#cf956dc0" : "#eeb387b0", 1, rest - 7.6 * open, 16, 4);
     c.save();
-    c.globalAlpha = Math.min(1, (1 - 0.7 * p.blink) * s.lidFold);
+    c.globalAlpha = Math.min(1, (0.3 + 0.7 * awake) * s.lidFold);
     const crease = own.fold.map(
       ([x, y, w]) =>
         [x, y + 2.4 * (1 - Math.min(1, open)) + follow * 0.48, w] as const,
@@ -484,6 +491,95 @@ export function portrait(density = 3) {
     wash("#79361b65", -13, rest - 1, 3, 2);
     c.restore();
   }
+  // Two short creases where the brows meet.
+  function frown(amount: number) {
+    if (!amount) return;
+    c.save();
+    c.globalAlpha = amount;
+    wash("#9a5a3870", 0, -19, 9, 8);
+    for (const side of [-1, 1])
+      ribbon("#8a4a2490", [
+        [side * 4.4, -25, 0.3],
+        [side * 3.5, -20, 1.3],
+        [side * 4.2, -15, 0.3],
+      ]);
+    c.restore();
+  }
+  // Tans the skin, and reddens it where the sun lands first.
+  function sunburn(amount: number) {
+    if (!amount) return;
+    c.save();
+    c.globalCompositeOperation = "multiply";
+    c.globalAlpha = amount;
+    c.fillStyle = `rgb(${SUNBURN.map((v) => v * 255).join(" ")})`;
+    c.fillRect(-half, -half, half * 2, half * 2);
+    for (const side of [-1, 1]) {
+      wash("#ff9a8670", side * 33, 18, 27, 17);
+      wash("#ffa08c80", side * 70, 98, 16, 22);
+    }
+    wash("#ffa59248", 0, -34, 50, 19);
+    c.restore();
+  }
+  // The nose burns the most. It goes over the finished nose.
+  function burntNose(amount: number) {
+    if (!amount) return;
+    c.save();
+    c.globalCompositeOperation = "multiply";
+    c.globalAlpha = amount;
+    wash("#ff8f7c78", 0, 14, 17, 17);
+    wash("#ff9a8650", 0, 0, 11, 20);
+    c.restore();
+  }
+  // A stripe of sunscreen under each eye, swiped from the nose outwards.
+  function sunscreen(amount: number) {
+    if (!amount) return;
+    c.save();
+    for (const side of [-1, 1]) {
+      // The two sides are not quite the same length.
+      const reach = (30 + side * 1.2) * (0.35 + 0.65 * amount);
+      const at = (along: number, weight: number, lift = 0): Stroke[number] => [
+        side * (16.5 + reach * along),
+        10.5 + 3.2 * Math.sin(Math.PI * along) - 3 * along - lift,
+        weight,
+      ];
+      // Thin layers, each narrower than the last, melt the edge into the skin. A
+      // faint warm shade goes first, so the cream still reads on a lit cheek.
+      const layers = 7;
+      const spread = (
+        color: string,
+        alpha: number,
+        lift: number,
+        grow: number,
+      ) => {
+        for (let i = 0; i < layers; i++) {
+          const inner = i / (layers - 1);
+          c.globalAlpha = amount * alpha;
+          ribbon(
+            color,
+            [
+              at(-0.06 + 0.05 * inner, 4.4, lift),
+              at(0.12, 8.8, lift),
+              at(0.45, 9.2, lift),
+              at(0.8 - 0.04 * inner, 7.8, lift),
+              at(1.08 - 0.12 * inner, 3, lift),
+            ],
+            grow - 0.5 * inner,
+          );
+        }
+      };
+      spread("#a8623c", 0.07, -1.3, 1.4);
+      spread("#fffdfa", 0.36, 0, 1.22);
+      // Skin shows through where the finger lifts off.
+      c.globalAlpha = amount;
+      wash("#efbd9a70", side * (16.5 + reach * 1.02), 8.2, 8, 5);
+      ribbon("#e2bfa24d", [
+        at(0.2, 0.2, -1.5),
+        at(0.55, 0.9, -1.6),
+        at(1, 0.3, -1.2),
+      ]);
+    }
+    c.restore();
+  }
   function freckles(amount: number) {
     if (!amount) return;
     let seed = 97;
@@ -559,7 +655,7 @@ export function portrait(density = 3) {
   function smile(p: Pose, s: Look) {
     c.save();
     c.translate(-1.5, 0.2);
-    c.scale(s.mouthWidth, 1);
+    c.scale(s.mouthWidth * (1 - 0.14 * p.annoyed), 1);
     const lift = p.smile * s.curve;
     const steps = Array.from({ length: 41 }, (_, i) => i / 20 - 1);
     // A shallow notch below the cupid's bow and a longer, flatter right half.
@@ -607,7 +703,7 @@ export function portrait(density = 3) {
     wash("#90553576", -2, 50.2, 9, 1.26);
     // The cheeks fold differently: a long hook that runs down beside the mouth
     // on the lit side, a short tight one with a pale roll across.
-    const crease = Math.min(1, 3.2 * s.dimples * p.smile);
+    const crease = Math.max(0, Math.min(1, 3.2 * s.dimples * p.smile));
     c.save();
     c.translate(1.9, 0.67 + seam(31, lift) - seam(31, 0.615));
     if (s.light > 0) c.scale(-1, 1);
@@ -697,7 +793,7 @@ export function portrait(density = 3) {
     c.fill(new Path2D(band(0.49, 1.1)));
     // A small, angled pinch at the higher corner.
     const corner = part(-30);
-    c.globalAlpha = Math.min(1, p.smile * 1.2);
+    c.globalAlpha = Math.max(0, Math.min(1, p.smile * 1.2));
     ribbon("#230b05ed", [
       [-31.6, corner - 1.3, 0.5],
       [-30, corner, 1.5],
@@ -895,6 +991,10 @@ export function portrait(density = 3) {
       p.yaw,
       p.smile,
       p.blink,
+      p.wink,
+      p.doze,
+      p.annoyed,
+      p.wet,
       p.gazeX,
       p.gazeY,
       ...Object.values(s),
@@ -1019,9 +1119,13 @@ export function portrait(density = 3) {
     for (const side of [-1, 1]) wash("#e8705f8c", side * 35, 20, 23, 15);
     c.restore();
     freckles(s.freckles);
+    sunburn(p.wet);
     eye(-1, p, s);
     eye(1, p, s);
+    sunscreen(p.wet);
+    frown(p.annoyed);
     nose(s.light, s.noseShade);
+    burntNose(p.wet);
     smile(p, s);
     if (ink && s.pixels) {
       ink.clearRect(0, 0, paper.width, paper.height);
