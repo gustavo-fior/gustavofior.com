@@ -47,7 +47,7 @@ const BackButton = () => {
       <div className="pb-6 pt-0">
         <Link
           href={pathname.startsWith("/blog/") ? "/blog" : "/"}
-          className="group flex items-center gap-1.5 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
+          className="group flex items-center gap-2 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
         >
           <Redo2Icon
             className="size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
@@ -91,7 +91,7 @@ const BackButton = () => {
           <Link
             href="/"
             onClick={closeMenus}
-            className="group flex items-center gap-1.5 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
+            className="group flex items-center gap-2 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
           >
             <Redo2Icon
               className="size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
@@ -109,7 +109,7 @@ const BackButton = () => {
                   closeMenus();
                   setIsOpen(!isOpen);
                 }}
-                className={`relative flex items-center gap-1.5 transition-colors before:absolute before:-inset-x-2.5 before:-inset-y-3 ${
+                className={`relative flex items-center gap-2 transition-colors before:absolute before:-inset-x-2.5 before:-inset-y-3 ${
                   isOpen || isActive ? "text-neutral-700" : "text-neutral-400"
                 }`}
               >
@@ -142,7 +142,7 @@ const BackButton = () => {
               <button
                 type="button"
                 onClick={handleBackFromBooks}
-                className="group flex cursor-pointer items-center gap-1.5 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
+                className="group flex cursor-pointer items-center gap-2 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
               >
                 <Redo2Icon
                   className="size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
@@ -161,7 +161,7 @@ const BackButton = () => {
               <button
                 type="button"
                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                className={`group flex cursor-pointer items-center gap-1.5 ${
+                className={`group flex cursor-pointer items-center gap-2 ${
                   isFiltersOpen ? "text-neutral-400" : "text-neutral-400"
                 } transition-all ease-in-out hover:text-neutral-500`}
               >
@@ -180,7 +180,7 @@ const BackButton = () => {
               <button
                 type="button"
                 onClick={() => setIsSortsOpen(!isSortsOpen)}
-                className={`group flex cursor-pointer items-center gap-1.5 ${
+                className={`group flex cursor-pointer items-center gap-2 ${
                   isSortsOpen ? "text-neutral-400" : "text-neutral-400"
                 } transition-all ease-in-out hover:text-neutral-500`}
               >
@@ -199,7 +199,7 @@ const BackButton = () => {
               <button
                 type="button"
                 onClick={() => setIsLanguagesOpen(!isLanguagesOpen)}
-                className={`group flex cursor-pointer items-center gap-1.5 ${
+                className={`group flex cursor-pointer items-center gap-2 ${
                   isLanguagesOpen ? "text-neutral-400" : "text-neutral-400"
                 } transition-all ease-in-out hover:text-neutral-500`}
               >
@@ -229,7 +229,7 @@ const BackButton = () => {
         >
           <Link
             href={pathname.startsWith("/blog/") ? "/blog" : "/"}
-            className="group flex items-center gap-1.5 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
+            className="group flex items-center gap-2 text-neutral-400 transition-all ease-in-out hover:text-neutral-500"
           >
             <Redo2Icon
               className="size-3 rotate-180 -scale-y-100 cursor-pointer text-xl"
