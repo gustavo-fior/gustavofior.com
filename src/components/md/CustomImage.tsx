@@ -19,20 +19,25 @@ const getDimensions = (src: string) => {
     : { width, height };
 };
 
+// Except on phones, the image sticks out by its corner radius (3 = 12px =
+// rounded-xl), so the text lines up with where the curve ends. Change both together.
+//
+// Browsers that can draw squircles get one instead. Its curve starts so gently that
+// it needs a 22px radius to look as round as 12px, and still visibly ends at 12px.
 const CustomImage = ({ src, alt }: ImageProps) => (
-  <div className="text-center">
+  <div className="text-center sm:-mx-3">
     <Image
       src={src}
       alt={alt}
       {...getDimensions(src)}
-      sizes="(min-width: 768px) 640px, 100vw"
-      className="h-auto w-full rounded-xl"
+      sizes="(min-width: 768px) 664px, 100vw"
+      className="h-auto w-full rounded-xl [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[22px]"
       style={{
         outline: "1px solid rgba(0, 0, 0, 0.05)",
         outlineOffset: "-1px",
       }}
     />
-    <div className="pt-3 text-xs italic text-neutral-400/80">{alt}</div>
+    <div className="pt-3 text-xs italic text-neutral-400/80 sm:px-3">{alt}</div>
   </div>
 );
 
