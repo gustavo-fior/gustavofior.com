@@ -5,7 +5,7 @@ export const books = [
     author: "Mikhail Bulgákov",
     status: "WILL_READ",
     createdAt: "2026-12-26T12:00:00.000Z",
-    coverImageUrl: "https://m.media-amazon.com/images/I/61JTLuJ7bJL.jpg",
+    coverImageUrl: "https://m.media-amazon.com/images/I/61DLcBW+JRL.jpg",
   },
   {
     name: "From Third World to First: Singapore and the Asian Economic Boom",

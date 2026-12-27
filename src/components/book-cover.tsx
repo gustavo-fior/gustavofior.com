@@ -1,16 +1,21 @@
 import { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
 
-// Covers are tiny and fixed-size, so three densities are enough. Listing every
-// breakpoint for each book is what made the books page's HTML heavy.
+// Files twice the size of the cover on screen: an exact fit looks soft once the
+// book is tilted in 3D. Three densities are enough for a fixed size, and listing
+// every breakpoint for each book made the books page's HTML heavy.
+const OVERSAMPLE = 2;
+
 function getCoverSources(src: string, width: number, height: number) {
-  const { props } = getImageProps({ src, alt: "", width, height });
-  const { props: dense } = getImageProps({
-    src,
-    alt: "",
-    width: width * 3,
-    height: height * 3,
-  });
+  const getProps = (scale: number) =>
+    getImageProps({
+      src,
+      alt: "",
+      width: width * scale,
+      height: height * scale,
+    }).props;
+  const props = getProps(OVERSAMPLE);
+  const dense = getProps(OVERSAMPLE * 3);
   const denseSrc = dense.srcSet?.split(" ")[0] ?? dense.src;
 
   return { src: props.src, srcSet: `${props.srcSet}, ${denseSrc} 3x` };
