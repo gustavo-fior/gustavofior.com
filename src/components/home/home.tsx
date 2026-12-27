@@ -175,7 +175,7 @@ const Home = ({ posts, books: topBooks }: HomeProps) => {
           className="flex flex-col items-start"
         >
           <Portrait
-            size={64}
+            size={56}
             className="mb-2"
             alt="Gustavo Fior"
             motion={{ sway: 0 }}
