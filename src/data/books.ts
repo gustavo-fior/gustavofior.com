@@ -1,5 +1,13 @@
 export const books = [
   {
+    name: "O Mestre e Margarida",
+    englishName: "The Master and Margarita",
+    author: "Mikhail Bulgákov",
+    status: "WILL_READ",
+    createdAt: "2026-12-26T12:00:00.000Z",
+    coverImageUrl: "https://m.media-amazon.com/images/I/61JTLuJ7bJL.jpg",
+  },
+  {
     name: "From Third World to First: Singapore and the Asian Economic Boom",
     englishName:
       "From Third World to First: Singapore and the Asian Economic Boom",
@@ -150,6 +158,7 @@ export const books = [
     createdAt: "2025-12-27T05:52:00.000Z",
     coverImageUrl:
       "https://m.media-amazon.com/images/I/71BQ5MWd0bL._SL1500_.jpg",
+    stars: 4.3,
     love: true,
   },
   {

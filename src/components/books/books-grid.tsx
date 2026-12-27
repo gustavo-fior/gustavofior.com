@@ -2,7 +2,12 @@
 
 import { useAtom } from "jotai";
 import { BookmarkCheckIcon, BookmarkIcon, StarIcon } from "lucide-react";
+import { useRef } from "react";
 import { BookCover } from "~/components/book-cover";
+import {
+  EAGER_COVERS,
+  useLoadCoversInOrder,
+} from "~/components/books/use-load-covers-in-order";
 import { BookmarkHeartIcon } from "~/components/icons/bookmark-heart";
 import { BookmarkPlusIcon, BookmarkXIcon } from "~/components/icons/bookmarks";
 import { books } from "~/data/books";
@@ -70,16 +75,26 @@ export default function BooksGrid() {
 
   const sortedBooks = getSortedBooks();
 
+  const gridRef = useRef<HTMLDivElement>(null);
+  useLoadCoversInOrder(
+    gridRef,
+    `${selectedStatus}-${selectedSort}-${selectedLanguage}`,
+  );
+
   return (
     <div className="flex flex-col pb-48">
-      <div className="mt-2 grid grid-cols-2 gap-12 gap-y-16 md:grid-cols-4">
-        {sortedBooks.map((book) => (
+      <div
+        ref={gridRef}
+        className="mt-2 grid grid-cols-2 gap-12 gap-y-16 md:grid-cols-4"
+      >
+        {sortedBooks.map((book, index) => (
           <div key={book.name} className="flex flex-col gap-5">
             <BookCover
               src={book.coverImageUrl}
               alt={book.name}
               width={58}
               height={90}
+              loading={index < EAGER_COVERS ? "eager" : "lazy"}
             />
             <div className="flex flex-col gap-1">
               <div className="flex flex-row items-center gap-1.5">

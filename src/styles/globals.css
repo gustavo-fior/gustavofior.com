@@ -193,9 +193,13 @@
     width: 20px;
     height: 100%;
     transform: rotateY(-90deg) translateZ(calc(var(--bw, 50px) / 2));
-    background-size: 900% 100%;
-    background-position: left center;
+    overflow: hidden;
     filter: brightness(0.6) saturate(1.15);
+  }
+  .book-spine img {
+    width: 900%;
+    max-width: none;
+    height: 100%;
   }
   .book-pages {
     position: absolute;
