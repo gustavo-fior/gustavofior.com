@@ -4,6 +4,10 @@
 @custom-variant touch (@media (hover: none));
 
 @theme inline {
+  /* Later than Tailwind's 48rem: below this the Back button doesn't fit beside
+     the text. Keep in sync with MOBILE_BREAKPOINT in utils/is-mobile.ts. */
+  --breakpoint-md: 56rem;
+
   --font-sans:
     -apple-system, BlinkMacSystemFont, var(--font-inter), ui-sans-serif,
     system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
