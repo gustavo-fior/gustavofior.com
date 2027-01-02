@@ -3,7 +3,7 @@ export const VercelLogo = () => (
   <>
     <svg
       aria-hidden="true"
-      className="mx-px inline-block h-[1cap] w-auto overflow-visible align-baseline opacity-60"
+      className="mx-px inline-block h-[1cap] w-auto overflow-visible align-baseline opacity-70"
       viewBox="0 0 75.0548 65"
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
